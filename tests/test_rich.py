@@ -46,3 +46,14 @@ def test_core_pool_looks_reach_colored_pages():
 def test_word_bank_without_rich_is_unchanged():
     bank = clean_bank({"on": True, "words": [{"word": "yell", "bold": True}]})
     assert bank == [{"word": "yell", "bold": True}]
+
+
+def test_strike_and_glow_are_kept_and_drawn():
+    from synesthetic.render import clean_rich, rich_css
+    lk = clean_rich({"strike": {"w": 3, "color": "#FF6B6B"}, "glow": {"color": "#3DD6D0"}, "overline": {"w": 2}})
+    assert lk == {"strike": {"w": 3, "color": "#ff6b6b"}, "glow": {"color": "#3dd6d0"}, "overline": {"w": 2}}
+    css = rich_css(lk)
+    assert "text-shadow:0 0 .4em #3dd6d0" in css
+    # both lines are bands over the text's own background: two images, the strike near the middle
+    assert "background-position:left top,left 58%" in css and "background-size:100% 2px,100% 3px" in css
+    assert clean_rich({"glow": {"color": "red"}}) == {"glow": {}}   # a bad color falls back to the text's own

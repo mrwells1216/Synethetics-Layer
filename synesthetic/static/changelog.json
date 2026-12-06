@@ -1,14 +1,25 @@
 [
  {
-  "sha": "321907cfbfa16859d62a3ffbe87d9edceb20161d",
-  "short": "321907c",
-  "date": "2026-12-06T00:38:14-06:00",
+  "sha": "528ca375296928ad4f30f826c659821f4189d055",
+  "short": "528ca37",
+  "date": "2026-12-06T00:43:45-06:00",
+  "title": "Edit bar: a sideways strip with more tools",
+  "body": "The bar's blocks were squeezed to fit the screen, with 8px labels on a phone. They now sit in a strip that scrolls sideways, each block wider with a readable label, the edges fading where more blocks wait, and Done pinned at the end.\n\nNew tools: - One-tap Bold, Italic, Underline and Strike (tap again to take it off). - Color: font color straight from the bar. - Strikethrough (also under Amplify, with thickness and line color) and Glow (a soft glow in a color you pick): two new looks, drawn the same on converted pages and files as in the app. - Clear: every enhancer off the selected text in one tap.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/528ca375296928ad4f30f826c659821f4189d055"
+ },
+ {
+  "sha": "008a43a1b415be34ee3b40f73a845c779926dae2",
+  "short": "008a43a",
+  "date": "2026-12-06T00:38:15-06:00",
   "title": "The edit bar is docked at the bottom of the screen",
   "body": "The Roller's edit bar floated beside the text and chased the scroll, so it lagged behind on a phone; a spot it had once been dragged to could also keep it stuck at the top. It now sits fixed at the bottom of the screen, centered, on every tab (Roller, Core). Its menus open straight up from it, and the page scrolls what you're changing into view above the bar. The drag grip and the saved spot are gone.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/321907cfbfa16859d62a3ffbe87d9edceb20161d"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/008a43a1b415be34ee3b40f73a845c779926dae2"
  },
  {
   "sha": "1fb0fd8343b88d210e70a0a6cdc02f9c4204f5b9",

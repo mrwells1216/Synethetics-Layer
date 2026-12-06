@@ -182,7 +182,8 @@ def _num(v, lo, hi) -> bool:
 def clean_rich(v) -> dict:
     """A Roller look (the enhancers the app's bar sets), checked the same way the app's cleanRich checks it:
     weight, italic, caps, font, color, size (px), underline and overline {w, color}, highlight
-    {color, h (% of the line), w (em each side)}, letter, word and line spacing. Anything else is dropped."""
+    {color, h (% of the line), w (em each side)}, strike {w, color}, glow {color}, letter, word and line
+    spacing. Anything else is dropped."""
     if not isinstance(v, dict):
         return {}
     o: dict = {}
@@ -197,7 +198,10 @@ def clean_rich(v) -> dict:
         o["color"] = v["color"].lower()
     if _num(v.get("size"), 10, 64):
         o["size"] = round(float(v["size"]), 3)
-    for k in ("underline", "overline"):
+    glow = v.get("glow")
+    if isinstance(glow, dict):
+        o["glow"] = {"color": glow["color"].lower()} if isinstance(glow.get("color"), str) and _HEX.match(glow["color"]) else {}
+    for k in ("underline", "overline", "strike"):
         line = v.get(k)
         if isinstance(line, dict):
             x = {}
@@ -248,9 +252,16 @@ def rich_css(lk: dict) -> str:
         d.append(f"text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:{u.get('w', 2):g}px;"
                  f"text-underline-offset:.22em;text-decoration-color:{u.get('color', 'currentColor')}")
     bg, pad = [], 0.0
+    lines = []   # (color, position, height): lines drawn as background bands
     if "overline" in lk:
-        oc = lk["overline"].get("color", "currentColor")
-        bg.append(f"linear-gradient({oc},{oc}) left top/100% {lk['overline'].get('w', 2):g}px no-repeat")
+        lines.append((lk["overline"].get("color", "currentColor"), "left top", f"{lk['overline'].get('w', 2):g}px"))
+    if "strike" in lk:
+        lines.append((lk["strike"].get("color", "currentColor"), "left 58%", f"{lk['strike'].get('w', 2):g}px"))
+    for c, pos, h in lines:
+        bg.append(f"linear-gradient({c},{c}) {pos}/100% {h} no-repeat")
+    if "glow" in lk:
+        gc = lk["glow"].get("color", "currentColor")
+        d.append(f"text-shadow:0 0 .4em {gc},0 0 .12em {gc}")
     if "hl" in lk:
         hc, h = lk["hl"].get("color", "#f2c14e"), lk["hl"].get("h", 100)
         bg.append(f"linear-gradient({hc},{hc}) center/100% {h:g}% no-repeat")
@@ -259,10 +270,10 @@ def rich_css(lk: dict) -> str:
             color = _on(hc)
     if "hl" in lk:
         d.append("background:" + ",".join(bg) + ";box-shadow:none")
-    elif bg:   # an overline alone keeps whatever background the text already has (a category's tint)
-        oc = lk["overline"].get("color", "currentColor")
-        d.append(f"background-image:linear-gradient({oc},{oc});background-position:left top;"
-                 f"background-size:100% {lk['overline'].get('w', 2):g}px;background-repeat:no-repeat")
+    elif lines:   # lines alone keep whatever background the text already has (a category's tint)
+        d.append("background-image:" + ",".join(f"linear-gradient({c},{c})" for c, _p, _h in lines)
+                 + ";background-position:" + ",".join(p for _c, p, _h in lines)
+                 + ";background-size:" + ",".join(f"100% {h}" for _c, _p, h in lines) + ";background-repeat:no-repeat")
     if pad:
         d.append(f"padding:0 {pad:g}em")
     if color:

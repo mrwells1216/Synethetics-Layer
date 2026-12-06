@@ -156,7 +156,10 @@
   // The bar can also edit a look that isn't on the page (Core): `target` holds it while it's open.
   // target = {get(): look, set(look), anchor: the element the bar sits by, done()}
   var target = null;
+  function isOn(l, c){ var v = getPath(l, c.path); return v != null && (c.atLeast == null || v >= c.atLeast); }
   function patch(l, c){   // one change to one look object
+    if (c.mode === 'clearall') return {};
+    if (c.mode === 'flip'){ if (isOn(l, c)) setPath(l, c.clear || c.path, null); else setPath(l, c.path, c.value); return l; }
     if (c.mode === 'toggle') setPath(l, c.path, getPath(l, c.path) ? null : true);
     else if (c.mode === 'clear') setPath(l, c.path, null);
     else if (c.mode === 'bump'){ var now = getPath(l, c.path); if (now == null) now = 17; setPath(l, c.path, Math.max(c.min || 10, Math.min(c.max || 64, now + c.by))); }
@@ -174,11 +177,14 @@
       });
       return;
     }
+    if (c.mode === 'clearall') paras(o).forEach(function(p){ p.style.lineHeight = ''; p.removeAttribute('data-lh'); });
     var spans = targets(o);
-    var allOn = c.mode === 'toggle' && spans.every(function(s){ return !!getPath(lookOf(s), c.path); });
+    var allOn = (c.mode === 'toggle' || c.mode === 'flip') && spans.every(function(s){ return c.mode === 'flip' ? isOn(lookOf(s), c) : !!getPath(lookOf(s), c.path); });
     spans.forEach(function(s){
       var l = lookOf(s);
-      if (c.mode === 'toggle') setPath(l, c.path, allOn ? null : true);
+      if (c.mode === 'clearall') l = {};
+      else if (c.mode === 'flip'){ if (allOn) setPath(l, c.clear || c.path, null); else setPath(l, c.path, c.value); }
+      else if (c.mode === 'toggle') setPath(l, c.path, allOn ? null : true);
       else if (c.mode === 'clear') setPath(l, c.path, null);
       else if (c.mode === 'bump'){
         var now = getPath(l, c.path); if (now == null) now = sizeNow(s);
@@ -224,7 +230,9 @@
   // ---------- the bar ----------
   var openId = null, path = [], trail = [];
   function drawBar(){
+    var keep = bar.querySelector('.rl-strip'), sx = keep ? keep.scrollLeft : 0;
     bar.textContent = '';
+    var strip = el('div', 'rl-strip'); bar.appendChild(strip);   // the blocks scroll sideways; Done stays at the end
     MENU.forEach(function(b, i){
       var x = el('button', 'rl-b'); x.type = 'button'; x.setAttribute('data-id', b.id);
       var k = BLOCK_COLORS[i % BLOCK_COLORS.length];
@@ -237,14 +245,21 @@
       if (b.id === 'amp') ic.style.fontWeight = '900';
       if (b.id === 'hl'){ ic.style.background = 'var(--k)'; ic.style.color = 'var(--on-k)'; ic.style.padding = '0 3px'; ic.style.borderRadius = '4px'; ic.textContent = 'ab'; }
       if (b.id === 'space'){ ic.textContent = 'a b'; ic.style.letterSpacing = '.18em'; }
+      if (b.id === 'bold') ic.style.fontWeight = '900';
+      if (b.id === 'ital'){ ic.style.fontStyle = 'italic'; ic.style.fontWeight = '600'; }
+      if (b.id === 'under'){ ic.style.textDecoration = 'underline'; ic.style.textUnderlineOffset = '.18em'; }
+      if (b.id === 'strike') ic.style.textDecoration = 'line-through';
+      if (b.id === 'color'){ ic.style.textDecoration = 'underline'; ic.style.textDecorationThickness = '3px'; ic.style.textDecorationColor = 'var(--k)'; ic.style.color = 'var(--fg)'; }
+      if (b.id === 'glow') ic.style.textShadow = '0 0 6px var(--k),0 0 2px var(--k)';
       if (b.id === 'multi'){ ic.textContent = staged.length ? '✓' + staged.length : '≡'; }
       x.appendChild(ic); x.appendChild(el('small', null, b.short || b.label));
       if (b.multi) x.setAttribute('aria-pressed', multi ? 'true' : 'false');
       if (b.children) x.setAttribute('aria-expanded', openId === b.id ? 'true' : 'false');
       if (staged.some(function(s){ return s.blocks[b.id]; })) x.classList.add('picked');
       x.onclick = function(){ blockTap(b); };
-      bar.appendChild(x);
+      strip.appendChild(x);
     });
+    strip.scrollLeft = sx;
     if (changed || target){
       var done = el('button', 'rl-done'); done.type = 'button';
       var tip = target ? 'Done: keep this look' : 'Done with this section: keep it as a layer';
@@ -262,7 +277,7 @@
     }
     if (b.quick){
       var q = b.quick;
-      act({path: q.set, mode: q.type, by: q.by, min: q.min, max: q.max}, b.label, b.id);
+      act({path: q.set || '*', mode: q.type, by: q.by, min: q.min, max: q.max, value: q.value, clear: q.clear, atLeast: q.atLeast}, b.label, b.id);
       return;
     }
     if (openId === b.id){ closeDrop(); return; }
@@ -641,6 +656,8 @@
     if (l.size) part(l.size + 'px');
     if (l.underline) part('Underline ' + (LINES[l.underline.w] || ''), l.underline.color);
     if (l.overline) part('Overline ' + (LINES[l.overline.w] || ''), l.overline.color);
+    if (l.strike) part('Strike ' + (LINES[l.strike.w] || ''), l.strike.color);
+    if (l.glow) part('Glow', l.glow.color || 'currentColor');
     if (l.hl) part('Highlight' + (l.hl.h && l.hl.h !== 100 ? ' ' + l.hl.h + '% tall' : '') + (l.hl.w ? ' +' + l.hl.w + 'em wide' : ''), l.hl.color || '#f2c14e');
     if (l.ls != null) part('Letters ' + (l.ls > 0 ? '+' : '') + l.ls + 'em');
     if (l.ws != null) part('Words +' + l.ws + 'em');

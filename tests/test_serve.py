@@ -34,7 +34,7 @@ def test_roller_tab_and_its_scripts(server):
     # Roller took Saved's place in the menu; Saved is a card in Settings
     assert 'id="t-roller"' in html and 'id="v-roller"' in html and 'data-tab="roller"' in html
     assert 'id="t-saved"' not in html and 'data-tab="saved"' not in html
-    assert 'id="t-core"' in html and 'id="v-core"' in html and 'id="cp-formula"' in html   # the Core Pool tab
+    assert 'id="t-core"' in html and 'id="v-core"' in html and 'id="cp-formula"' in html   # the Core tab
     assert 'id="saved-card"' in html and 'id="sv-list"' in html and 'id="font-list"' in html
     # preset rollers: made on the Roller tab, listed in Settings, offered in Free Rain and Synesthesize
     assert 'id="rl-config"' in html and 'id="preset-list"' in html
@@ -47,7 +47,8 @@ def test_roller_tab_and_its_scripts(server):
         assert r.status == 200 and "javascript" in r.headers["Content-Type"]
     menu = urllib.request.urlopen(server + "/roller-menu.js", timeout=10).read().decode()
     ids = re.findall(r"\{id: '(\w+)'", menu)
-    assert ids == ["amp", "font", "hl", "space", "caps", "up", "down", "multi"]   # the 8 blocks, in order
+    assert ids == ["bold", "ital", "under", "strike", "color", "amp", "glow", "font", "hl", "space", "caps", "up", "down",
+                   "multi", "clear"]   # the blocks, in order (the bar scrolls sideways)
 
 
 def test_convert_markdown(server):
