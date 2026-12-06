@@ -1,14 +1,25 @@
 [
  {
-  "sha": "528ca375296928ad4f30f826c659821f4189d055",
-  "short": "528ca37",
-  "date": "2026-12-06T00:43:45-06:00",
+  "sha": "289ff495a1df4b18c6d1cb1cec7c1a65de4e309c",
+  "short": "289ff49",
+  "date": "2026-12-06T17:57:25-06:00",
+  "title": "Phones: the tab bar sits close under the name",
+  "body": "On a phone the tab bar carried the status bar's height as padding even while it sat under the name, which left a wide gap there (about 50px on an iPhone). It now sticks just under the status bar instead, a strip of the page color covers the status bar, and the gap under the name is a few pixels. Sticky rows below the tab bar still clear it.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/289ff495a1df4b18c6d1cb1cec7c1a65de4e309c"
+ },
+ {
+  "sha": "5d65054eb363ee9ba3c6848ebe1b71f5dfb8bcca",
+  "short": "5d65054",
+  "date": "2026-12-06T00:43:47-06:00",
   "title": "Edit bar: a sideways strip with more tools",
   "body": "The bar's blocks were squeezed to fit the screen, with 8px labels on a phone. They now sit in a strip that scrolls sideways, each block wider with a readable label, the edges fading where more blocks wait, and Done pinned at the end.\n\nNew tools: - One-tap Bold, Italic, Underline and Strike (tap again to take it off). - Color: font color straight from the bar. - Strikethrough (also under Amplify, with thickness and line color) and Glow (a soft glow in a color you pick): two new looks, drawn the same on converted pages and files as in the app. - Clear: every enhancer off the selected text in one tap.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/528ca375296928ad4f30f826c659821f4189d055"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/5d65054eb363ee9ba3c6848ebe1b71f5dfb8bcca"
  },
  {
   "sha": "008a43a1b415be34ee3b40f73a845c779926dae2",
