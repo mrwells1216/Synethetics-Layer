@@ -225,8 +225,6 @@
   var openId = null, path = [], trail = [];
   function drawBar(){
     bar.textContent = '';
-    var grip = el('button', 'rl-grip'); grip.type = 'button'; grip.setAttribute('aria-label', 'Move the bar (double-tap to send it back)'); grip.title = 'Drag to move. Double-tap: back to following the text.';
-    bar.appendChild(grip); dragging(grip);
     MENU.forEach(function(b, i){
       var x = el('button', 'rl-b'); x.type = 'button'; x.setAttribute('data-id', b.id);
       var k = BLOCK_COLORS[i % BLOCK_COLORS.length];
@@ -436,80 +434,32 @@
     return col;
   }
 
-  // ---------- where the bar sits: out of the way of the text, or where you put it ----------
-  var moved = null;
-  try { moved = JSON.parse(A.lsGet('synapp.rbar') || 'null'); } catch (e){}
-  var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-  function clampXY(x, y, w, h){ return [Math.max(4, Math.min(innerWidth - w - 4, x)), Math.max(4, Math.min(innerHeight - h - 4, y))]; }
+  // ---------- where the bar sits: docked at the bottom of the screen (CSS), so scrolling never leaves it behind ----------
+  A.lsSet('synapp.rbar', '');   // an old dragged spot from when the bar could move
+  var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;   // a phone: selection handles take longer to settle
   var scrolled = 0;
-  function place(fit){   // fit: a menu just opened or moved on, so it may scroll the page to make room
+  function tabTop(){ var tb = document.getElementById('tabbar'); return tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0; }
+  function place(fit){   // fit: a menu just opened or moved on, so the page may scroll to keep your text in view above it
     if (bar.hidden) return;
-    bar.style.left = '0px'; bar.style.top = '0px';   // measure it at its full width
-    var bw = bar.offsetWidth, bh = bar.offsetHeight, x, y;
-    if (moved){ var m = clampXY(moved.x, moved.y, bw, bh); x = m[0]; y = m[1]; }
-    else {
-      var r = !target && sel && rangeOf(sel), ps = !target && sel ? paras(sel) : [];
-      var sr = target ? target.anchor.getBoundingClientRect() : r ? r.getBoundingClientRect() : box.getBoundingClientRect();
-      var top = Infinity, bottom = -Infinity;
-      ps.forEach(function(p){ var b = p.getBoundingClientRect(); top = Math.min(top, b.top); bottom = Math.max(bottom, b.bottom); });
-      if (!ps.length){ top = sr.top; bottom = sr.bottom; }
-      var below = bottom + 10, above = top - bh - 10, fitsBelow = below + bh < innerHeight - 6, fitsAbove = above > 6;
-      if (coarse) y = fitsBelow ? below : fitsAbove ? above : innerHeight - bh - 14;
-      else y = fitsAbove ? above : fitsBelow ? below : innerHeight - bh - 14;
-      x = sr.left + sr.width / 2 - bw / 2;
-      var c2 = clampXY(x, y, bw, bh); x = c2[0]; y = c2[1];
-    }
-    bar.style.left = x + 'px'; bar.style.top = y + 'px';
+    var br = bar.getBoundingClientRect(), top = tabTop(), limit = br.top;
     if (!drop.hidden){
-      // the menu opens on the far side of the bar from your text, so it never covers what you're changing
-      var room = {up: y - 10, down: innerHeight - (y + bh) - 10};
-      var ps2 = target ? [target.anchor] : sel ? paras(sel) : [], textTop = ps2.length ? ps2[0].getBoundingClientRect().top : innerHeight / 2;
-      var wantUp = moved ? room.down < room.up : y + bh / 2 < textTop;
-      drop.style.maxHeight = '';
-      var dh = drop.offsetHeight;
-      // no room on its side: scroll the page a little so the menu fits there and your selection stays in view
-      if (fit && !moved && Date.now() - scrolled > 400){
-        var need = (wantUp ? dh - room.up : dh - room.down) + 8, sr2 = target ? target.anchor.getBoundingClientRect() : sel && rangeOf(sel) ? rangeOf(sel).getBoundingClientRect() : null;
-        var tabh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tabh')) || 0;
-        if (need > 8 && sr2){
-          var can = wantUp ? Math.min(need, innerHeight - 8 - sr2.bottom) : Math.min(need, sr2.top - tabh - 8);
-          if (can > 8){ scrolled = Date.now(); window.scrollBy(0, wantUp ? -can : can); return place(false); }
-        }
-      }
-      var up = wantUp ? (dh <= room.up || room.up >= room.down) : (dh > room.down && room.up > room.down);
-      drop.style.maxHeight = Math.max(160, Math.min(460, up ? room.up : room.down)) + 'px';
-      dh = drop.offsetHeight;
-      var dw = drop.offsetWidth, dy = up ? Math.max(4, y - dh - 6) : y + bh + 6;
-      var dx = Math.max(4, Math.min(innerWidth - dw - 4, x));
+      // the menu opens straight up from the bar
+      drop.style.maxHeight = Math.max(160, Math.min(460, br.top - top - 12)) + 'px';
+      var dh = drop.offsetHeight, dw = drop.offsetWidth;
+      var dy = Math.max(top + 4, br.top - dh - 6), dx = Math.max(4, Math.min(innerWidth - dw - 4, br.left + br.width / 2 - dw / 2));
       drop.style.left = dx + 'px'; drop.style.top = dy + 'px';
+      limit = dy;
     }
+    // what you're changing stays in view: scroll it up from under the bar or its menu
+    if (Date.now() - scrolled < 400) return;
+    var sr = target ? target.anchor.getBoundingClientRect() : sel && rangeOf(sel) ? rangeOf(sel).getBoundingClientRect() : null;
+    if (!sr || (!fit && sr.bottom <= limit - 8)) return;
+    var by = Math.min(sr.bottom - (limit - 8), sr.top - top - 8);
+    if (by > 8){ scrolled = Date.now(); window.scrollBy({top: by, behavior: 'smooth'}); }
   }
   var placeQ = false;
   function placeSoon(){ if (placeQ) return; placeQ = true; requestAnimationFrame(function(){ placeQ = false; place(); }); }
-  addEventListener('scroll', placeSoon, {passive: true});
   addEventListener('resize', placeSoon);
-  function dragging(grip){
-    var start = null, lastUp = 0;
-    grip.addEventListener('pointerdown', function(e){
-      e.preventDefault(); grip.setPointerCapture(e.pointerId);
-      var r = bar.getBoundingClientRect(); start = {x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false};
-    });
-    grip.addEventListener('pointermove', function(e){
-      if (!start) return;
-      var dx = e.clientX - start.x, dy = e.clientY - start.y;
-      if (!start.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
-      start.moved = true;
-      var c = clampXY(start.l + dx, start.t + dy, bar.offsetWidth, bar.offsetHeight);
-      moved = {x: c[0], y: c[1]}; place();
-    });
-    function end(){
-      if (!start) return;
-      if (start.moved) A.lsSet('synapp.rbar', JSON.stringify(moved));
-      else if (Date.now() - lastUp < 380){ moved = null; A.lsSet('synapp.rbar', ''); place(); A.toast('The bar follows your text again'); }
-      lastUp = start.moved ? 0 : Date.now(); start = null;
-    }
-    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
-  }
 
   // ---------- opening and closing ----------
   var sel = null, down = false, selT = null;

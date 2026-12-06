@@ -1,14 +1,25 @@
 [
  {
-  "sha": "7244dc7b1de91935869309d7348ac09269ed4b5b",
-  "short": "7244dc7",
-  "date": "2026-12-06T00:26:04-06:00",
+  "sha": "321907cfbfa16859d62a3ffbe87d9edceb20161d",
+  "short": "321907c",
+  "date": "2026-12-06T00:38:14-06:00",
+  "title": "The edit bar is docked at the bottom of the screen",
+  "body": "The Roller's edit bar floated beside the text and chased the scroll, so it lagged behind on a phone; a spot it had once been dragged to could also keep it stuck at the top. It now sits fixed at the bottom of the screen, centered, on every tab (Roller, Core). Its menus open straight up from it, and the page scrolls what you're changing into view above the bar. The drag grip and the saved spot are gone.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/321907cfbfa16859d62a3ffbe87d9edceb20161d"
+ },
+ {
+  "sha": "1fb0fd8343b88d210e70a0a6cdc02f9c4204f5b9",
+  "short": "1fb0fd8",
+  "date": "2026-12-06T00:26:05-06:00",
   "title": "Core: drafts with Save and Apply, a history with Restore; Core Pool is Core",
   "body": "A change in Core is now a draft: it shows on its own row at once, Apply puts it on every reading, and Save keeps it. Each row has its own Save while it holds a draft, and Apply and Save sit in a bar at the bottom.\n\nEvery save writes a history entry for that kind or word (what the version holds, when). A row's History opens them with Restore on each older version; a restore is itself a new entry. Settings, What's new has two tabs now, App and Your changes, the latter listing the same history (Restore stays on Core). The card folds closed by default and its entries are more compact.\n\nCore Pool is called Core everywhere in the app.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/7244dc7b1de91935869309d7348ac09269ed4b5b"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/1fb0fd8343b88d210e70a0a6cdc02f9c4204f5b9"
  },
  {
   "sha": "a21bb556b3d700b173439d0152354accdfd855be",

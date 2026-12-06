@@ -503,8 +503,11 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
 #rl-own textarea{min-height:120px;resize:vertical}
 .rl-up{position:relative}
 .rl-up input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-#rl-bar{position:fixed;z-index:28;display:flex;align-items:stretch;gap:3px;padding:4px;border-radius:16px;background:var(--surface);border:1px solid var(--line);
-  box-shadow:0 14px 36px -12px rgba(0,0,0,.65);-webkit-user-select:none;user-select:none;touch-action:none;max-width:calc(100vw - 8px)}
+/* the edit bar: docked at the bottom of the screen, centered; the page keeps room under its last line for it */
+#rl-bar{position:fixed;z-index:28;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:stretch;gap:3px;padding:4px;border-radius:16px;background:var(--surface);border:1px solid var(--line);
+  box-shadow:0 14px 36px -12px rgba(0,0,0,.65);-webkit-user-select:none;user-select:none;touch-action:manipulation;max-width:calc(100vw - 8px)}
+body:has(#rl-bar:not([hidden])) .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
 #rl-bar[hidden]{display:none}
 .rl-grip{all:unset;flex:none;width:16px;display:grid;place-items:center;cursor:grab;border-radius:10px;color:var(--muted)}
 .rl-grip::before{content:"";width:4px;height:22px;border-radius:2px;background:radial-gradient(circle,currentColor 1.2px,transparent 1.6px) 0 0/4px 5px}
@@ -559,8 +562,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
 @media (min-width:600px){.rl-b{min-width:58px;max-width:72px}.rl-b small{font-size:10px}}
 @media (max-width:599px){
   /* the bar takes the whole width on a phone */
-  #rl-bar{gap:2px;padding:3px;width:calc(100vw - 8px)}
-  .rl-grip{width:12px}
+  #rl-bar{gap:2px;padding:3px;width:calc(100vw - 8px);bottom:calc(6px + env(safe-area-inset-bottom))}
   .rl-b{min-width:0;padding:6px 1px 5px}
   .rl-b small{font-size:8px;letter-spacing:-.02em;text-overflow:clip}
   .rd-col{width:min(300px,calc(100vw - 12px));border-left:0}
