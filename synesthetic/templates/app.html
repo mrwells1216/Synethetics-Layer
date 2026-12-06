@@ -28,7 +28,7 @@
   --bg:#f6f3ec;--surface:#fdfbf6;--raised:#ece8de;--fg:#1b1d22;--muted:#5f6672;--line:#dcd6c9;
   --ink:#1b1d22;--strike:#94632a;--doc-bg:#fbfbf8;color-scheme:light}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation} /* taps never double-tap-zoom the page (pinch still does) */
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font:17px/1.55 var(--font-body);
   background-image:radial-gradient(60vmax 50vmax at -10% -10%,color-mix(in srgb,var(--c-quote) 11%,transparent),transparent 70%),
     radial-gradient(55vmax 45vmax at 110% 105%,color-mix(in srgb,var(--c-number) 12%,transparent),transparent 70%);background-attachment:fixed}

@@ -1,14 +1,25 @@
 [
  {
-  "sha": "1f2af47bcc6c6663705cea100c5d6e2f973b76ed",
-  "short": "1f2af47",
-  "date": "2026-12-05T22:52:33-06:00",
+  "sha": "cd30026169018d169b0b3a9c34e9cda6cd139cc5",
+  "short": "cd30026",
+  "date": "2026-12-05T23:07:21-06:00",
+  "title": "Phones: a quick double tap no longer zooms the page",
+  "body": "Tapping the + twice in a row (on, then off) counted as a double tap in Safari and zoomed the whole page in. Taps on the app never zoom now; pinching still does.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/cd30026169018d169b0b3a9c34e9cda6cd139cc5"
+ },
+ {
+  "sha": "419bc22eca76cdc433cf5f8318e19c9e26cbee48",
+  "short": "419bc22",
+  "date": "2026-12-05T22:52:34-06:00",
   "title": "The + after the name is the review switch",
   "body": "The round light under the green bar and the lamp in the phone strip's green slot are gone; the + after the name does the job on every screen. It is an outline while the tools are off and fills and glows while they are on, with a pop and a pulse of the seven bars at each flip. The green bar and the strip's green slot brighten with it.\n\nThe side strip no longer folds (the + used to do that): it is the way around on a phone and stays out.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/1f2af47bcc6c6663705cea100c5d6e2f973b76ed"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/419bc22eca76cdc433cf5f8318e19c9e26cbee48"
  },
  {
   "sha": "56eb7ebf87bc4df300fbdc42bec0f845cae67b3a",
