@@ -136,15 +136,16 @@
     '.dv-review{font-size:14px} .dv-review b{color:var(--c-link)}',
     '.dv-fix img{display:block;max-width:100%;border-radius:8px;border:1px solid var(--line);margin-top:6px}',
     '.dv-link{all:unset;cursor:pointer;color:var(--muted);font-weight:650;text-decoration:underline;text-underline-offset:3px}',
-    '.lg-item{padding:11px 0;border-bottom:1px solid var(--line)} .lg-item:last-child{border-bottom:0}',
+    '.lg-item{padding:7px 0;border-bottom:1px solid var(--line)} .lg-item:last-child{border-bottom:0}',
     '.lg-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--muted)}',
     '.lg-tag{display:inline-flex;align-items:center;gap:5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--fg)}',
     '.lg-tag i{width:9px;height:9px;border-radius:50%;background:var(--k)}',
     '.lg-top a{color:var(--muted);font-family:ui-monospace,Consolas,monospace}',
-    '.lg-title{display:block;margin:4px 0 0;font-size:15.5px;font-weight:700}',
-    '.lg-item details{margin-top:4px;font-size:14px;color:var(--muted)} .lg-item summary{cursor:pointer;font-weight:650;width:max-content}',
+    '.lg-title{display:block;margin:2px 0 0;font-size:14px;font-weight:650}',
+    '.lg-item details{margin-top:3px;font-size:13px;color:var(--muted)} .lg-item summary{cursor:pointer;font-weight:650;width:max-content}',
     '.lg-item details p{margin:6px 0}',
-    '#log-tags{margin:8px 0 4px}'
+    '#log-tags{margin:0 0 4px}',
+    '.lg-mine{font-size:13px;color:var(--muted)} .lg-mine b{color:var(--fg)}'
   ].join('\n');
 
   // ================= start =================
@@ -766,6 +767,14 @@
       logTag = b.getAttribute('data-v'); logShown = 8; drawLog();
     });
     $('log-more').addEventListener('click', function(){ logShown += 10; drawLog(); });
+    // App: the app's own change log. Your changes: the Core history (Restore is on the Core tab)
+    $('log-view').addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      var mine = b.getAttribute('data-v') === 'mine';
+      $('log-view').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      $('log-app').hidden = mine; $('log-mine').hidden = !mine;
+      if (mine) drawMine();
+    });
     var load = function(){
       if (changes) return;
       changes = [];
@@ -777,6 +786,17 @@
       var io = new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })){ io.disconnect(); load(); } });
       io.observe(card);
     } else load();
+  }
+  function drawMine(){
+    var box = $('log-mine'), H = window.synRoller && window.synRoller.history; box.textContent = '';
+    var list = H ? H.list() : [];
+    box.append(h('p', {class: 'lg-mine', text: 'Every change you saved in Core, newest first. To bring a version back, open that kind or word on the Core tab and press Restore.'}));
+    if (!list.length){ box.append(h('p', {class: 'hint', text: 'No changes saved in Core yet.'})); return; }
+    list.slice(0, 40).forEach(function(e){
+      var top = h('div', {class: 'lg-top'}, [h('span', {text: H.when(e.t)}), h('span', {text: e.key.charAt(0) === 'f' ? 'Formula' : 'Core enhancer'})]);
+      box.append(h('div', {class: 'lg-item'}, [top, h('span', {class: 'lg-title', text: e.label + ': ' + H.text(e) + (e.note ? ' (' + e.note.toLowerCase() + ')' : '')})]));
+    });
+    if (list.length > 40) box.append(h('p', {class: 'hint', text: (list.length - 40) + ' older changes are kept too.'}));
   }
   function logDate(s){
     if (!s) return 'Latest';

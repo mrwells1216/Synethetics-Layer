@@ -1,14 +1,25 @@
 [
  {
-  "sha": "54003f7155368b3e5cfe98da5c487b56b55d9eef",
-  "short": "54003f7",
+  "sha": "7244dc7b1de91935869309d7348ac09269ed4b5b",
+  "short": "7244dc7",
+  "date": "2026-12-06T00:26:04-06:00",
+  "title": "Core: drafts with Save and Apply, a history with Restore; Core Pool is Core",
+  "body": "A change in Core is now a draft: it shows on its own row at once, Apply puts it on every reading, and Save keeps it. Each row has its own Save while it holds a draft, and Apply and Save sit in a bar at the bottom.\n\nEvery save writes a history entry for that kind or word (what the version holds, when). A row's History opens them with Restore on each older version; a restore is itself a new entry. Settings, What's new has two tabs now, App and Your changes, the latter listing the same history (Restore stays on Core). The card folds closed by default and its entries are more compact.\n\nCore Pool is called Core everywhere in the app.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/7244dc7b1de91935869309d7348ac09269ed4b5b"
+ },
+ {
+  "sha": "a21bb556b3d700b173439d0152354accdfd855be",
+  "short": "a21bb55",
   "date": "2026-12-05T23:53:00-06:00",
   "title": "Review mode: the bars stay lit and the page turns dark red",
   "body": "While the + is on, every color bar (the tab bar and the ten-bar row) stays bright instead of pulsing once, and the page background sits under a dark red tint, on both themes, so the mode is unmistakable.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/54003f7155368b3e5cfe98da5c487b56b55d9eef"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/a21bb556b3d700b173439d0152354accdfd855be"
  },
  {
   "sha": "15ee40dd8105aa1cd9a7a1ce60e6354c26846436",

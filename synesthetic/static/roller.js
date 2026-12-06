@@ -88,7 +88,7 @@
     if (v === null || v === undefined || v === false) delete x[last]; else x[last] = v;
     if (ks.length && !Object.keys(x).length) delete o[ks[0]];
   }
-  function styleOf(l){ return A.richCss(l); }   // the app's richCss: the same CSS pages and the Core Pool use
+  function styleOf(l){ return A.richCss(l); }   // the app's richCss: the same CSS pages and Core use
   function writeLook(span, l){
     if (!Object.keys(l).length){ span.removeAttribute('data-look'); span.removeAttribute('style'); return; }
     span.setAttribute('data-look', JSON.stringify(l)); span.setAttribute('style', styleOf(l));
@@ -153,7 +153,7 @@
   }
   function sizeNow(span){ return Math.round(parseFloat(getComputedStyle(span).fontSize)) || 17; }
 
-  // The bar can also edit a look that isn't on the page (the Core Pool): `target` holds it while it's open.
+  // The bar can also edit a look that isn't on the page (Core): `target` holds it while it's open.
   // target = {get(): look, set(look), anchor: the element the bar sits by, done()}
   var target = null;
   function patch(l, c){   // one change to one look object
@@ -519,7 +519,7 @@
     place(); refreshDrop(); placeSoon();
   }
   function hideAll(){ bar.hidden = true; drop.hidden = true; openId = null; path = []; if (target) endTarget(); }
-  // open the bar on a look that lives elsewhere (Core Pool): every change goes straight to it
+  // open the bar on a look that lives elsewhere (Core): every change goes straight to it
   function editLook(anchor, get, set, done){
     if (target) endTarget();
     sel = null; changed = false; multi = false; staged = [];
@@ -831,9 +831,9 @@
       sm.append(el('b', null, p.name), el('small', null, p.layers.length + (p.layers.length === 1 ? ' layer' : ' layers') + (p.hidden ? ', hidden' : '')));
       var acts = el('span', 'acts');
       function btn(t, fn, cls){ var b = el('button', 'pill' + (cls ? ' ' + cls : ''), t); b.type = 'button'; b.onclick = function(e){ e.preventDefault(); fn(); }; acts.appendChild(b); }
-      btn('Add to Core Pool', function(){
-        A.ask('Add "' + p.name + '" to the Core Pool?', 'Its ' + p.layers.length + (p.layers.length === 1 ? ' layer goes' : ' layers go') + ' on every reading from now on: words become core enhancers, kinds change the Formula. You can change or remove them in Core Pool.', [{label: 'Add to Core Pool', value: 'y'}])
-          .then(function(v){ if (v){ var n = addLayers(p.layers); A.toast(n + (n === 1 ? ' layer' : ' layers') + ' added to the Core Pool'); } });
+      btn('Add to Core', function(){
+        A.ask('Add "' + p.name + '" to Core?', 'Its ' + p.layers.length + (p.layers.length === 1 ? ' layer goes' : ' layers go') + ' on every reading from now on: words become core enhancers, kinds change the Formula. You can change or remove them in Core Pool.', [{label: 'Add to Core Pool', value: 'y'}])
+          .then(function(v){ if (v){ var n = addLayers(p.layers); A.toast(n + (n === 1 ? ' layer' : ' layers') + ' added to Core'); } });
       });
       btn(p.hidden ? 'Show' : 'Hide', function(){ p.hidden = !p.hidden; A.save(); presetsChanged(); });
       btn('Delete', function(){
@@ -842,7 +842,7 @@
       }, 'danger');
       sm.appendChild(acts); d.appendChild(sm);
       p.layers.forEach(function(lay){
-        d.appendChild(layerRow(lay, [{label: 'Add to Core Pool', fn: function(){ addLayers([lay]); A.toast('Added to the Core Pool: ' + (lay.match === 'kind' ? 'all ' + A.catLabel(lay.cat).toLowerCase() : '“' + lay.text + '”')); }}]));
+        d.appendChild(layerRow(lay, [{label: 'Add to Core', fn: function(){ addLayers([lay]); A.toast('Added to Core: ' + (lay.match === 'kind' ? 'all ' + A.catLabel(lay.cat).toLowerCase() : '“' + lay.text + '”')); }}]));
       });
       list.appendChild(d);
     });
@@ -883,7 +883,7 @@
     return s;
   }
 
-  // ================= Core Pool: the Formula and your core enhancers =================
+  // ================= Core: the Formula and your core enhancers =================
   // A category's look as a Roller look (the Formula row's starting point): the lens look and yours, plus its color.
   function catRich(n){
     var lk = A.coreLook(n), r = JSON.parse(JSON.stringify(lk.rich || {}));
@@ -907,7 +907,6 @@
     if (color && color !== A.color(n)) st.colors[n][t] = color;   // only a color you changed is pinned
     else if (!color) delete st.colors[n][t];
     if (!Object.keys(st.colors[n]).length) delete st.colors[n];
-    A.save(); A.apply();
   }
   function wordRich(w){   // a Word Bank word's look as a Roller look
     if (w.rich) return JSON.parse(JSON.stringify(w.rich));
@@ -935,33 +934,154 @@
     if (rich.underline) w.underline = true;
     if (Object.keys(rich).length) w.rich = rich;
   }
+  // ---------- drafts, Save, Apply and history ----------
+  // An edit in Core is a draft: it shows on its own row at once, reaches every reading with Apply, and is kept
+  // with Save, which also writes a history entry for that kind or word. Each entry is a version; Restore (only
+  // here in Core) brings one back and says so in a new entry. Settings, What's new lists the same history.
+  var base = {}, dirty = {}, openHist = {}, names = {};
+  function hist(){ var st = A.st(); if (!st.history) st.history = []; return st.history; }
+  function copy(v){ return v == null ? null : JSON.parse(JSON.stringify(v)); }
+  function same(a, b){ return JSON.stringify(a) === JSON.stringify(b); }
+  function wordById(id){ return A.st().wordbank.words.filter(function(x){ return x.id === id; })[0] || null; }
+  function snapCat(n){ var st = A.st(); return copy({look: st.look[n] || null, colors: st.colors[n] || null, off: !!st.off[n]}); }
+  function snapKey(k){ return k.charAt(0) === 'f' ? snapCat(k.slice(2)) : copy(wordById(k.slice(2))); }
+  function labelOf(k){
+    if (k.charAt(0) === 'f') return A.catLabel(k.slice(2));
+    var w = wordById(k.slice(2)); return '"' + (w ? w.word : names[k] || 'a word') + '"';
+  }
+  function rebase(){   // the saved state every draft is measured against
+    base = {}; dirty = {};
+    A.cats().forEach(function(c){ base['f:' + c.name] = snapCat(c.name); });
+    A.st().wordbank.words.forEach(function(w){ w.id = w.id || A.newId(); base['w:' + w.id] = copy(w); });
+  }
+  function touch(k, label){ dirty[k] = true; if (label) names[k] = label; drawFoot(); }
+  function record(k, note){   // a history entry for one key, when it differs from the last saved state
+    var after = snapKey(k), before = base.hasOwnProperty(k) ? base[k] : null;
+    delete dirty[k];
+    if (same(before, after)) return false;
+    hist().unshift({id: A.newId(), t: new Date().toISOString(), key: k, label: labelOf(k), before: before, after: after, note: note || ''});
+    if (hist().length > 200) hist().length = 200;
+    base[k] = after;
+    return true;
+  }
+  function saveKeys(keys, note){
+    var n = 0; keys.forEach(function(k){ if (record(k, note)) n++; });
+    A.save(); A.apply(); drawCore();
+    return n;
+  }
+  function restore(e){   // back to the version this entry left
+    var st = A.st(), k = e.key, v = e.after;
+    if (k.charAt(0) === 'f'){
+      var n = k.slice(2);
+      if (v && v.look) st.look[n] = copy(v.look); else delete st.look[n];
+      if (v && v.colors) st.colors[n] = copy(v.colors); else delete st.colors[n];
+      st.off[n] = !!(v && v.off);
+    } else {
+      var id = k.slice(2), words = st.wordbank.words, i = words.map(function(x){ return x.id; }).indexOf(id);
+      if (v){ if (i >= 0) words[i] = copy(v); else words.unshift(copy(v)); }
+      else if (i >= 0) words.splice(i, 1);
+    }
+    dirty[k] = true;
+    saveKeys([k], 'Restored');
+    A.toast('Restored ' + labelOf(k));
+  }
+  function histText(e){   // what a version holds, in a few words
+    var v = e.after, p = [];
+    if (e.key.charAt(0) === 'f'){
+      if (!v) return 'default look';
+      var l = v.look || {};
+      if (v.off) p.push('off');
+      if (l.bold) p.push('bold'); if (l.thin) p.push('thin'); if (l.italic) p.push('italic');
+      if (l['case'] === 'upper') p.push('CAPS');
+      if (l.underline && l.underline !== 'none') p.push('underline');
+      if (l.scale && l.scale !== 1) p.push(Math.round(l.scale * 100) + '% size');
+      if (v.colors) p.push('own color');
+      Object.keys(l.rich || {}).forEach(function(k){ if (['weight', 'italic', 'caps', 'underline', 'size', 'color'].indexOf(k) < 0) p.push(k); });
+      return p.length ? p.join(', ') : 'default look';
+    }
+    if (!v) return 'removed';
+    if (v.cat) p.push('counts as ' + A.catLabel(v.cat));
+    if (v.color) p.push('font color'); if (v.bg) p.push('highlight'); if (v.font) p.push('font');
+    if (v.bold) p.push('bold'); if (v.italic) p.push('italic'); if (v.caps) p.push('CAPS'); if (v.underline) p.push('underline');
+    if (v.off) p.push('off');
+    return p.length ? p.join(', ') : 'plain';
+  }
+  function when(iso){
+    var d = new Date(iso); if (isNaN(d)) return iso || '';
+    return d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) + ', ' + d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+  }
+  function drawFoot(){
+    var n = Object.keys(dirty).length, s = $('cp-dirty'), b = $('cp-save');
+    if (s) s.textContent = n ? n + (n === 1 ? ' unsaved change' : ' unsaved changes') + '. Apply shows it on every reading; Save keeps it.' : 'Everything is saved.';
+    if (b) b.disabled = !n;
+  }
+  function rowExtras(row, k){   // the row's unsaved mark, its Save, and its history with Restore
+    var acts = row.querySelector('.acts'), main = row.querySelector('.cp-main');
+    if (dirty[k]){
+      main.firstChild.appendChild(el('span', 'unsaved', 'unsaved'));
+      var sv = el('button', 'pill primary', 'Save'); sv.type = 'button';
+      sv.onclick = function(){ var n = saveKeys([k], ''); A.toast(n ? 'Saved ' + labelOf(k) : 'Nothing new to save'); };
+      acts.insertBefore(sv, acts.firstChild);
+    }
+    var entries = hist().filter(function(e){ return e.key === k; });
+    if (!entries.length) return;
+    var hl = el('button', 'hl', (openHist[k] ? 'Hide history' : 'History') + ' (' + entries.length + ')'); hl.type = 'button';
+    hl.onclick = function(){ openHist[k] = !openHist[k]; drawCore(); };
+    main.appendChild(hl);
+    if (!openHist[k]) return;
+    var box = el('div', 'cp-hist');
+    entries.forEach(function(e, i){
+      var line = el('div'), tm = el('time', null, when(e.t)); tm.setAttribute('datetime', e.t);
+      line.append(tm, el('span', null, histText(e) + (e.note ? ' (' + e.note.toLowerCase() + ')' : '')));
+      if (i > 0 || !same(e.after, snapKey(k))){   // the current version needs no restoring
+        var rs = el('button', 'pill', 'Restore'); rs.type = 'button';
+        rs.onclick = function(){ restore(e); };
+        line.appendChild(rs);
+      }
+      box.appendChild(line);
+    });
+    row.appendChild(box);
+  }
+  // a draft look on its row only: inline, from the draft itself (not from the applied page colors)
+  function draftStyle(n){ var st = A.st(), r = catRich(n), t = A.theme(), own = st.colors[n] && st.colors[n][t]; if (own) r.color = own; return styleOf(r); }
+
   var editingRow = null;
   function markEditing(row){ if (editingRow) editingRow.classList.remove('editing'); editingRow = row; if (row) row.classList.add('editing'); }
   function drawCore(){
     var fbox = $('cp-formula'), wbox = $('cp-words'); if (!fbox) return;
     var st = A.st(), pl = A.profileLabel();
+    if (!st.history) st.history = [];
     $('cp-prof').hidden = !pl;
-    $('cp-prof').textContent = pl ? 'Editor is set to the specialty "' + pl + '". The Core Pool changes the core under it; that specialty can still lay its own looks on top.' : '';
+    $('cp-prof').textContent = pl ? 'Editor is set to the specialty "' + pl + '". Core changes the core under it; that specialty can still lay its own looks on top.' : '';
     fbox.textContent = ''; fbox.className = 'card m-' + (st.mode || 'c');
     var lastLayer = null;
     A.cats().forEach(function(c){
+      var k = 'f:' + c.name;
       if (c.layer !== lastLayer){ if (c.layer === 'grammar') fbox.appendChild(el('p', 'cp-h', 'Grammar layer (when it is on)')); lastLayer = c.layer; }
-      var row = el('div', 'cp-row' + (A.isOff(c.name) ? ' off' : ''));
-      var sw = el('input', 'rsw'); sw.type = 'checkbox'; sw.setAttribute('role', 'switch'); sw.checked = !A.isOff(c.name); sw.setAttribute('aria-label', c.label + ' on or off');
-      sw.onchange = function(){ st.off[c.name] = !sw.checked; A.save(); A.apply(); drawCore(); };
+      var row = el('div', 'cp-row' + (st.off[c.name] ? ' off' : ''));
+      var sw = el('input', 'rsw'); sw.type = 'checkbox'; sw.setAttribute('role', 'switch'); sw.checked = !st.off[c.name]; sw.setAttribute('aria-label', c.label + ' on or off');
+      sw.onchange = function(){ st.off[c.name] = !sw.checked; touch(k); drawCore(); };
       var main = el('div', 'cp-main'); main.appendChild(el('b', null, c.label));
-      var ex = el('span', 'lg-ex'); ex.innerHTML = A.example(c.name); main.appendChild(ex);
+      var ex = el('span', 'lg-ex');
+      if (dirty[k]){ var sam = el('span', 'rx', A.lookWords(c.name) || c.label); sam.setAttribute('style', draftStyle(c.name)); ex.appendChild(sam); }
+      else ex.innerHTML = A.example(c.name);
+      main.appendChild(ex);
       main.appendChild(describe(catRich(c.name)));
       var acts = el('div', 'acts'), ed = el('button', 'pill', 'Edit'); ed.type = 'button';
       ed.onclick = function(){
         markEditing(row);
-        editLook(row, function(){ return catRich(c.name); }, function(l){ setCatRich(c.name, l); ex.innerHTML = A.example(c.name); main.replaceChild(describe(catRich(c.name)), main.lastChild); },
-          function(){ markEditing(null); drawCore(); });
+        editLook(row, function(){ return catRich(c.name); }, function(l){
+          setCatRich(c.name, l); touch(k);
+          var sam = el('span', 'rx', A.lookWords(c.name) || c.label); sam.setAttribute('style', draftStyle(c.name));
+          ex.textContent = ''; ex.appendChild(sam);
+          main.replaceChild(describe(catRich(c.name)), main.children[2]);
+        }, function(){ markEditing(null); drawCore(); });
       };
-      var rs = el('button', 'pill', 'Default'); rs.type = 'button'; rs.title = 'Back to the default look';
-      rs.onclick = function(){ delete st.look[c.name]; delete st.colors[c.name]; A.save(); A.apply(); drawCore(); };
+      var rs = el('button', 'pill', 'Default'); rs.type = 'button'; rs.title = 'Back to the default look (a draft until you Save)';
+      rs.onclick = function(){ delete st.look[c.name]; delete st.colors[c.name]; touch(k); drawCore(); };
       acts.append(ed, rs);
       row.append(sw, main, acts); fbox.appendChild(row);
+      rowExtras(row, k);
     });
     // your words
     wbox.textContent = '';
@@ -969,30 +1089,34 @@
     if (!st.wordbank.on) wbox.appendChild(el('p', 'hint', 'Your words are switched off in Editor, Word Bank. They are kept, but not used until you turn them back on there.'));
     if (!words.length) wbox.appendChild(el('p', 'empty', 'No core enhancers yet. Add a word or phrase above, or add the layers of a preset roller.'));
     words.forEach(function(w, i){
+      w.id = w.id || A.newId();
+      var k = 'w:' + w.id;
       var row = el('div', 'cp-row' + (w.off ? ' off' : ''));
       var sw = el('input', 'rsw'); sw.type = 'checkbox'; sw.setAttribute('role', 'switch'); sw.checked = !w.off; sw.setAttribute('aria-label', w.word + ' on or off');
-      sw.onchange = function(){ if (sw.checked) delete w.off; else w.off = true; A.save(); A.apply(); drawCore(); };
+      sw.onchange = function(){ if (sw.checked) delete w.off; else w.off = true; touch(k, w.word); drawCore(); };
       var main = el('div', 'cp-main'), sam = el('span', 'rx', w.word);
       if (w.cat){ sam.className = 'c c-' + w.cat; main.append(sam, el('small', null, 'Counts as ' + A.catLabel(w.cat))); }
       else { sam.setAttribute('style', styleOf(wordRich(w))); main.append(sam, describe(wordRich(w))); }
       var acts = el('div', 'acts'), ed = el('button', 'pill', 'Edit'), del = el('button', 'pill danger', 'Delete'); ed.type = del.type = 'button';
       ed.onclick = function(){
         markEditing(row);
-        editLook(row, function(){ return wordRich(w); }, function(l){ setWordRich(w, l); A.save(); A.apply(); sam.className = 'rx'; sam.setAttribute('style', styleOf(wordRich(w))); main.replaceChild(describe(wordRich(w)), main.lastChild); },
+        editLook(row, function(){ return wordRich(w); }, function(l){ setWordRich(w, l); touch(k, w.word); sam.className = 'rx'; sam.setAttribute('style', styleOf(wordRich(w))); main.replaceChild(describe(wordRich(w)), main.children[1]); },
           function(){
             markEditing(null);
-            if (!w.cat && !Object.keys(wordRich(w)).length){ words.splice(words.indexOf(w), 1); A.save(); A.apply(); A.toast('"' + w.word + '" had no look, so it was left out'); }
+            if (!w.cat && !Object.keys(wordRich(w)).length){ words.splice(words.indexOf(w), 1); touch(k, w.word); A.toast('"' + w.word + '" had no look, so it was left out'); }
             drawCore();
           });
       };
-      del.onclick = function(){ words.splice(i, 1); A.save(); A.apply(); drawCore(); A.toast('"' + w.word + '" removed from the Core Pool'); };
+      del.onclick = function(){ words.splice(i, 1); touch(k, w.word); drawCore(); A.toast('"' + w.word + '" removed from Core (a draft until you Save)'); };
       acts.append(ed, del);
       row.append(sw, main, acts); wbox.appendChild(row);
+      rowExtras(row, k);
     });
     var any = visiblePresets().length || (st.rollers || []).length;
     $('cp-from').hidden = !any;
     var ps = $('cp-preset'); ps.textContent = '';
     (st.rollers || []).forEach(function(p){ var o = el('option', null, p.name + (p.hidden ? ' (hidden)' : '')); o.value = p.id; ps.appendChild(o); });
+    drawFoot();
   }
   function addWord(text, look){   // a core enhancer: first in the list, so it wins
     var st = A.st(), words = st.wordbank.words;
@@ -1002,34 +1126,40 @@
     if (words.length > 200) words.length = 200;
     return w;
   }
-  function addLayers(lays){   // preset layers into the Core Pool: words become core enhancers, kinds change the Formula
-    var n = 0;
+  function addLayers(lays){   // preset layers into Core: words become core enhancers, kinds change the Formula; kept at once
+    var n = 0, keys = [];
     lays.forEach(function(lay){
-      if (lay.match === 'kind' && lay.cat){ setCatRich(lay.cat, Object.assign(catRich(lay.cat), lay.look)); n++; }
-      else { addWord(lay.text, lay.look); n++; }
+      if (lay.match === 'kind' && lay.cat){ setCatRich(lay.cat, Object.assign(catRich(lay.cat), lay.look)); keys.push('f:' + lay.cat); n++; }
+      else { var w = addWord(lay.text, lay.look); keys.push('w:' + w.id); names['w:' + w.id] = w.word; n++; }
     });
-    A.save(); A.apply();
+    if (!Object.keys(base).length) rebase();
+    keys.forEach(function(k){ dirty[k] = true; });
+    saveKeys(keys, 'From a preset');
     return n;
   }
   $('cp-add').onclick = function(){
     var t = $('cp-word').value.trim();
     if (!t){ A.toast('Type a word or phrase first'); return; }
-    var w = addWord(t, null); A.save(); $('cp-word').value = '';
+    var w = addWord(t, null); touch('w:' + w.id, w.word); $('cp-word').value = '';
     drawCore();
     var row = [].filter.call($('cp-words').querySelectorAll('.cp-row'), function(r){ return r.querySelector('.cp-main').firstChild.textContent === w.word; })[0];
-    if (row) row.querySelector('.acts .pill').click();   // straight into the bar to give it a look
+    if (row) row.querySelector('.acts .pill:not(.primary)').click();   // straight into the bar to give it a look
   };
   $('cp-word').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); $('cp-add').click(); } });
   $('cp-add-all').onclick = function(){
     var p = presetById($('cp-preset').value); if (!p) return;
-    var n = addLayers(p.layers); drawCore();
-    A.toast(n + (n === 1 ? ' layer' : ' layers') + ' from "' + p.name + '" added to the Core Pool');
+    var n = addLayers(p.layers);
+    A.toast(n + (n === 1 ? ' layer' : ' layers') + ' from "' + p.name + '" added to Core');
   };
+  $('cp-apply').onclick = function(){ A.apply(); drawCore(); A.toast(Object.keys(dirty).length ? 'Applied to every reading. Save keeps it.' : 'Applied; everything was already saved.'); };
+  $('cp-save').onclick = function(){ var n = saveKeys(Object.keys(dirty), ''); A.toast(n ? 'Saved ' + n + (n === 1 ? ' change' : ' changes') : 'Nothing new to save'); };
 
   // ---------- the app tells the Roller which tab is open ----------
   window.synRoller = {
-    tab: function(t){ hideAll(); if (t === 'settings'){ drawFonts(); drawPresets(); } if (t === 'core') drawCore(); fillPickers(); },
-    file: file, roll: function(rt, o, id){ return roll(rt, o, id); }, styleWith: styleWith
+    tab: function(t){ hideAll(); if (t === 'settings'){ drawFonts(); drawPresets(); } if (t === 'core'){ if (!Object.keys(dirty).length) rebase(); drawCore(); } fillPickers(); },
+    file: file, roll: function(rt, o, id){ return roll(rt, o, id); }, styleWith: styleWith,
+    // the Core history, for Settings, What's new (read there; Restore lives in Core)
+    history: {list: function(){ return hist().slice(); }, text: histText, when: when}
   };
   // ---------- the passage and its enhancers are kept in this browser between visits ----------
   // Kept as paragraphs of runs ([text, look]), not as HTML, and every look is cleaned again when it comes back.

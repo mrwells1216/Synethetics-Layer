@@ -452,7 +452,26 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
 .pr-item summary .acts{margin-left:auto;display:flex;gap:6px}
 .pr-item summary .acts .pill{padding:5px 10px;font-size:13px}
 .pr-item.hid summary b{opacity:.45}
-/* Core Pool */
+/* Core */
+.cp-foot{position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;margin-top:14px;
+  border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cp-foot .hint{margin:0}
+.pill.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pill:disabled{opacity:.45;cursor:default}
+.cp-main .unsaved{font-size:10.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--c-warning);margin-left:8px;vertical-align:1px}
+.cp-main .hl{all:unset;cursor:pointer;justify-self:start;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.cp-hist{grid-column:1/-1;display:grid;gap:6px;margin:2px 0 4px;font-size:13px;color:var(--muted)}
+.cp-hist div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cp-hist time{font-variant-numeric:tabular-nums;color:var(--fg)}
+.cp-hist .pill{min-height:24px;padding:2px 9px;font-size:12px}
+/* What's new: folded by default, the heading its handle */
+#log-fold summary{list-style:none;cursor:pointer;display:grid;gap:2px}
+#log-fold summary::-webkit-details-marker{display:none}
+#log-fold summary h3{margin:0}
+#log-fold summary h3::after{content:" \25B8";color:var(--muted);font-size:.8em}
+#log-fold[open] summary h3::after{content:" \25BE"}
+#log-fold summary .hint{margin:0}
+#log-view{margin:12px 0 6px}
 .cp-add{display:flex;gap:8px;align-items:center}
 .cp-add input{flex:1;min-width:0}
 .cp-from{margin-top:14px;display:grid;gap:6px}
@@ -629,7 +648,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
     <button class="tab" role="tab" id="t-free" data-tab="free" aria-controls="v-free" style="--k:var(--c-date);--ok:var(--on-date)"><i></i><span><b>Free Rain</b></span></button>
     <button class="tab" role="tab" id="t-editor" data-tab="editor" aria-controls="v-editor" style="--k:var(--c-id);--ok:var(--on-id)"><i></i><span><b>Editor</b></span></button>
     <button class="tab" role="tab" id="t-roller" data-tab="roller" aria-controls="v-roller" style="--k:var(--c-number);--ok:var(--on-number)"><i></i><span><b>Roller</b></span></button>
-    <button class="tab" role="tab" id="t-core" data-tab="core" aria-controls="v-core" style="--k:var(--c-term);--ok:var(--on-term)"><i></i><span><b>Core Pool</b></span></button>
+    <button class="tab" role="tab" id="t-core" data-tab="core" aria-controls="v-core" style="--k:var(--c-term);--ok:var(--on-term)"><i></i><span><b>Core</b></span></button>
     <button class="tab" role="tab" id="t-settings" data-tab="settings" aria-controls="v-settings" style="--k:var(--c-reference);--ok:var(--on-reference)"><i></i><span><b>Settings</b></span></button>
   </nav>
 
@@ -649,7 +668,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
         </ol>
       </div>
       <div>
-        <div class="sec-row"><h3 class="sec" style="margin-top:0">Formula</h3><button class="link" data-go="core">Change it in Core Pool</button></div>
+        <div class="sec-row"><h3 class="sec" style="margin-top:0">Formula</h3><button class="link" data-go="core">Change it in Core</button></div>
         <div class="lg-grid" id="how-legend"></div>
       </div>
     </div>
@@ -884,10 +903,10 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
     </div>
   </section>
 
-  <!-- ============ Core Pool ============ -->
+  <!-- ============ Core ============ -->
   <section class="view" id="v-core" role="tabpanel" aria-labelledby="t-core" hidden>
-    <h2 class="vh">Core Pool</h2>
-    <p class="lede">The enhancers on every reading: Synesthesize pages and files, Free Rain, this app, and Claude chat (as far as chat can show them).</p>
+    <h2 class="vh">Core</h2>
+    <p class="lede">The enhancers on every reading: Synesthesize pages and files, Free Rain, this app, and Claude chat (as far as chat can show them). A change here is a draft until you Save it; Apply shows it on every reading first. Each kind and word keeps a history you can restore.</p>
     <p class="hint" id="cp-prof" hidden></p>
     <h3 class="sec">Formula</h3>
     <p class="hint">The default enhancers: one per kind of detail. Tap Edit to change a kind's look with the Roller's enhancer bar; the switch turns a kind off everywhere.</p>
@@ -899,6 +918,10 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
       <div class="cp-from" id="cp-from" hidden><span class="flabel">Or add layers from a preset roller</span><div class="cp-from-row"><select id="cp-preset" aria-label="Preset roller"></select><button class="pill" id="cp-add-all">Add its layers</button></div></div>
     </div>
     <div class="card" id="cp-words" data-plain></div>
+    <div class="cp-foot" id="cp-foot">
+      <span class="hint" id="cp-dirty">Everything is saved.</span>
+      <div class="actions" style="margin-top:0"><button class="pill" id="cp-apply" type="button" title="Show the drafts on every reading, without keeping them yet">Apply</button><button class="pill primary" id="cp-save" type="button" disabled>Save</button></div>
+    </div>
   </section>
 
   <!-- ============ Settings ============ -->
@@ -968,11 +991,16 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
         </div>
       </div>
       <div class="card wide" id="log-card">
-        <h3>What's new</h3>
-        <p class="hint">Every update to the app, newest first: what was added, changed, fixed or removed.</p>
+        <details id="log-fold">
+        <summary><h3>What's new</h3><span class="hint">Updates to the app, and your own changes in Core, newest first.</span></summary>
+        <div class="seg" id="log-view" aria-label="Which changes"><button data-v="app" aria-pressed="true">App</button><button data-v="mine">Your changes</button></div>
+        <div id="log-app">
         <div class="seg" id="log-tags" aria-label="Show"><button data-v="all" aria-pressed="true">All</button><button data-v="Added">Added</button><button data-v="Changed">Changed</button><button data-v="Fixed">Fixed</button><button data-v="Removed">Removed</button></div>
         <div id="log-list"></div>
         <button class="link" id="log-more" hidden>Show more</button>
+        </div>
+        <div id="log-mine" hidden></div>
+        </details>
       </div>
       <div class="card wide" id="dev-card">
         <h3>Notes for Claude</h3>
@@ -1077,7 +1105,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
   var GRAMMAR = CATS.filter(function(c){ return c.layer === 'grammar'; }), LOOKABLE = CONTENT.concat(GRAMMAR);
-  function blank(){ return {colors:{}, body:DEF.body, heading:DEF.heading, size:DEF.size, mode:DEF.mode, theme:DEF.theme, palette:'default', hl:'md', look:{}, off:{}, wordbank:{on:true, words:[]}, passages:[], profiles:{}, profile:'core', fontsOff:[], rollers:[]}; }
+  function blank(){ return {colors:{}, body:DEF.body, heading:DEF.heading, size:DEF.size, mode:DEF.mode, theme:DEF.theme, palette:'default', hl:'md', look:{}, off:{}, wordbank:{on:true, words:[]}, passages:[], profiles:{}, profile:'core', fontsOff:[], rollers:[], history:[]}; }
   function blankProfile(label){ return {label: label, colors:{}, look:{}, off:{}, wordbank:{words:[]}}; }
   function cleanWord(w){
     if (!w || typeof w.word !== 'string' || !w.word.trim()) return null;
@@ -1199,6 +1227,10 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
       var off = src.fontsOff.filter(function(k, i, a){ return FONTS[k] && a.indexOf(k) === i; });
       if (off.length < Object.keys(FONTS).length) s.fontsOff = off;
     }
+    // the Core history: saved versions of kinds and words, newest first (Core restores them)
+    if (Array.isArray(src.history)) s.history = src.history.filter(function(e){ return e && typeof e === 'object' && typeof e.key === 'string' && typeof e.t === 'string'; })
+      .map(function(e){ return {id: typeof e.id === 'string' ? e.id : newId(), t: e.t, key: e.key.slice(0, 60), label: String(e.label || '').slice(0, 90),
+                                before: e.before == null ? null : e.before, after: e.after == null ? null : e.after, note: String(e.note || '').slice(0, 40)}; }).slice(0, 200);
   }
   var st = load();
   // the core settings with the active specialty laid over them: what every drawing reads
@@ -2997,8 +3029,8 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
     save(); apply();
   });
   document.addEventListener('click', function(e){
-    if (!e.target.classList.contains('rst')) return;
-    delete tg().colors[e.target.closest('.crow').getAttribute('data-n')]; save(); apply();
+    var row = e.target.classList.contains('rst') && e.target.closest('.crow'); if (!row) return;
+    delete tg().colors[row.getAttribute('data-n')]; save(); apply();
   });
   $('reset').onclick = function(){
     ask('Reset the Editor?', 'Colors, looks, fonts, switches, specialties and your passages all go back to the start. Word Bank words stay.', [{label:'Reset', value:'y', danger:true}]).then(function(v){
