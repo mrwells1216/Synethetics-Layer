@@ -1,14 +1,25 @@
 [
  {
-  "sha": "fc6db63ffff7ec4e6608e3a1e539386dcb0aee08",
-  "short": "fc6db63",
+  "sha": "54003f7155368b3e5cfe98da5c487b56b55d9eef",
+  "short": "54003f7",
+  "date": "2026-12-05T23:53:00-06:00",
+  "title": "Review mode: the bars stay lit and the page turns dark red",
+  "body": "While the + is on, every color bar (the tab bar and the ten-bar row) stays bright instead of pulsing once, and the page background sits under a dark red tint, on both themes, so the mode is unmistakable.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/54003f7155368b3e5cfe98da5c487b56b55d9eef"
+ },
+ {
+  "sha": "15ee40dd8105aa1cd9a7a1ce60e6354c26846436",
+  "short": "15ee40d",
   "date": "2026-12-05T23:50:40-06:00",
   "title": "More contrast, cards that stand out, a tighter phone header",
   "body": "A deeper page behind lighter cards with a soft shadow, clearer lines and brighter muted text, on both themes. On a phone the tab bar now sits close under the name instead of a wide gap below it.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/fc6db63ffff7ec4e6608e3a1e539386dcb0aee08"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/15ee40dd8105aa1cd9a7a1ce60e6354c26846436"
  },
  {
   "sha": "37a73028f83df41735f7d052ccd9dc64587afefa",

@@ -93,6 +93,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* when review mode flips, all seven bars light up together in one pulse */
 @keyframes pulse{40%{opacity:1;filter:brightness(1.35) saturate(1.2)}}
 .tabbar.pulse .tab i,.spectrum.pulse i{animation:pulse .6s var(--ease)}
+/* review mode on: every bar stays lit, and the page sits under a dark red tint */
+:root.dev-on .tab i,:root.dev-on .spectrum i{opacity:1;filter:brightness(1.35) saturate(1.2)}
+:root.dev-on{--bg:color-mix(in srgb,#8b1a1a 28%,#0a0c10)}
+:root.dev-on[data-theme=light]{--bg:color-mix(in srgb,#c0392b 14%,#efe9dd)}
+body{transition:background .4s var(--ease)}
 @media (max-width:599px){
   /* phones: smaller text, and the seven bars with their names under them, pinned at the top as on a computer */
   body{font-size:15px}
