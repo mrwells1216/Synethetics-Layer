@@ -1,14 +1,25 @@
 [
  {
-  "sha": "2671948d5dfa9b79ddd859c2c3bcdb0150a6cf45",
-  "short": "2671948",
+  "sha": "fc6db63ffff7ec4e6608e3a1e539386dcb0aee08",
+  "short": "fc6db63",
+  "date": "2026-12-05T23:50:40-06:00",
+  "title": "More contrast, cards that stand out, a tighter phone header",
+  "body": "A deeper page behind lighter cards with a soft shadow, clearer lines and brighter muted text, on both themes. On a phone the tab bar now sits close under the name instead of a wide gap below it.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/fc6db63ffff7ec4e6608e3a1e539386dcb0aee08"
+ },
+ {
+  "sha": "37a73028f83df41735f7d052ccd9dc64587afefa",
+  "short": "37a7302",
   "date": "2026-12-05T23:46:06-06:00",
   "title": "The page uses the whole screen",
   "body": "No fixed column any more: the page spans the screen at every size, with one side gutter (12px on a phone, 24px from 600px, 40px from 960px) that the tab bar, the ten-bar row and the sideways pickers follow.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/2671948d5dfa9b79ddd859c2c3bcdb0150a6cf45"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/37a73028f83df41735f7d052ccd9dc64587afefa"
  },
  {
   "sha": "9024c0b6985735a6c108b581fb5f81e5625d0acf",
