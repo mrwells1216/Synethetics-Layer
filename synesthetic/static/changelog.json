@@ -1,14 +1,25 @@
 [
  {
-  "sha": "9262bbf4de5328eacdc90ae1b3dbe8c6e5453ffb",
-  "short": "9262bbf",
+  "sha": "2671948d5dfa9b79ddd859c2c3bcdb0150a6cf45",
+  "short": "2671948",
+  "date": "2026-12-05T23:46:06-06:00",
+  "title": "The page uses the whole screen",
+  "body": "No fixed column any more: the page spans the screen at every size, with one side gutter (12px on a phone, 24px from 600px, 40px from 960px) that the tab bar, the ten-bar row and the sideways pickers follow.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/2671948d5dfa9b79ddd859c2c3bcdb0150a6cf45"
+ },
+ {
+  "sha": "9024c0b6985735a6c108b581fb5f81e5625d0acf",
+  "short": "9024c0b",
   "date": "2026-12-05T23:40:34-06:00",
   "title": "Phones hold still; a ten-bar row; compact, even toggles",
   "body": "- No zoom on phones (pinch or tap), and nothing scrolls sideways: the examples tool bar could push the page wider than the screen, and the page clips sideways overflow now in any case. - The empty green slot leaves the tab bar: seven tabs. A row of ten color bars runs across the top of the page for the look, and pulses with the review switch like the tab bar. - Switches share one look everywhere (a 40px track, the knob with a shadow, the switch at the row's right edge, rows evenly spaced), and segments, pills and the example picker are compact at one 32px height.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/9262bbf4de5328eacdc90ae1b3dbe8c6e5453ffb"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/9024c0b6985735a6c108b581fb5f81e5625d0acf"
  },
  {
   "sha": "494ec52d28b6d9aae633d91eb2fd0e859be88916",
