@@ -306,7 +306,7 @@ def test_page_loads_the_dev_script_and_config(data):
     try:
         html = urllib.request.urlopen(base + "/", timeout=10).read().decode()
         assert re.search(r'<script src="/dev\.js\?v=[0-9a-f]{10}">', html)
-        assert 'id="set-dev"' in html and 'id="log-card"' in html and "dev-login" not in html
+        assert 'id="vplus"' in html and 'id="log-card"' in html and "dev-login" not in html and 'id="set-dev"' not in html
         cfg = json.loads(re.search(r'<script id="cfg" type="application/json">(.*?)</script>', html, re.S).group(1))
         assert cfg["dev"]["store"] == "local"
         js = urllib.request.urlopen(base + "/dev.js", timeout=10)

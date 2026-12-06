@@ -1,14 +1,25 @@
 [
  {
-  "sha": "8cde2ae3951347a5d96522868b47e602524e2327",
-  "short": "8cde2ae",
-  "date": "2026-12-05T22:45:01-06:00",
+  "sha": "1f2af47bcc6c6663705cea100c5d6e2f973b76ed",
+  "short": "1f2af47",
+  "date": "2026-12-05T22:52:33-06:00",
+  "title": "The + after the name is the review switch",
+  "body": "The round light under the green bar and the lamp in the phone strip's green slot are gone; the + after the name does the job on every screen. It is an outline while the tools are off and fills and glows while they are on, with a pop and a pulse of the seven bars at each flip. The green bar and the strip's green slot brighten with it.\n\nThe side strip no longer folds (the + used to do that): it is the way around on a phone and stays out.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/1f2af47bcc6c6663705cea100c5d6e2f973b76ed"
+ },
+ {
+  "sha": "56eb7ebf87bc4df300fbdc42bec0f845cae67b3a",
+  "short": "56eb7eb",
+  "date": "2026-12-05T22:45:02-06:00",
   "title": "Synesthetic+ on every screen",
   "body": "The + after the name showed only on phones, where it is the side strip's switch. It is now part of the name everywhere, at the name's size and in the next color of its cycle; on a phone it still folds the strip.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/8cde2ae3951347a5d96522868b47e602524e2327"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/56eb7ebf87bc4df300fbdc42bec0f845cae67b3a"
  },
  {
   "sha": "abf8959a669ca71863da1b916c234c96cb075b3a",

@@ -41,13 +41,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 /* the one switch for the mark-up tools: off, none of them run */
 /* DEV sits under the green bar, the one bar with no page of its own: a pill that fills while the tools are on */
-/* review mode is a round light under the green bar: a ring while off, lit and glowing while on */
-.devbtn{all:unset;box-sizing:border-box;cursor:pointer;width:22px;height:22px;border-radius:50%;border:2px solid color-mix(in srgb,var(--k) 60%,var(--line));
-  background:transparent;-webkit-tap-highlight-color:transparent;transition:background .2s,box-shadow .3s var(--ease),border-color .2s}
-.devbtn:hover{border-color:var(--k)}
-.devbtn[aria-checked=true]{background:var(--k);border-color:var(--k);
-  box-shadow:0 0 12px 2px color-mix(in srgb,var(--k) 70%,transparent),0 0 28px 6px color-mix(in srgb,var(--k) 35%,transparent)}
-.devbtn:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .mark{margin:0;font-family:var(--font-head);font-weight:650;font-size:clamp(2.1rem,10vw,2.9rem);line-height:.95;letter-spacing:-.02em}
 .mark .ch{display:inline-block;transition:color .4s var(--ease)}
 /* the logo: seven book spines in the seven category colors on a shelf, beside the name */
@@ -87,12 +80,17 @@ button,input,select,textarea{font:inherit;color:inherit}
    the name (Synesthetic+) shows or hides it: filled while the strip is out, an outline while it's away. */
 .brand{display:flex;align-items:flex-start;gap:0;min-width:0}
 .vbar{display:none}
-/* the + is the name's last letter on every screen: same font, size and weight, the next color in its cycle.
-   On a phone it is also the strip's switch (below); elsewhere it is just the name */
-.plus{all:unset;box-sizing:border-box;display:block;flex:none;margin-left:.01em;padding:0 .08em 0 0;pointer-events:none;
+/* the + is the name's last letter on every screen (same font, size and weight, the next color in its cycle)
+   and the review switch: an outline while the tools are off, filled and glowing while they're on */
+.plus{all:unset;box-sizing:border-box;display:block;flex:none;margin-left:.01em;padding:0 .08em 0 0;cursor:pointer;
   font-family:var(--font-head);font-weight:650;font-size:clamp(2.1rem,10vw,2.9rem);line-height:.95;letter-spacing:-.02em;
   -webkit-tap-highlight-color:transparent;transition:color .4s var(--ease)}
-.plus span{display:inline-block;transition:transform .3s var(--ease)}
+.plus span{display:inline-block;transition:transform .3s var(--ease),text-shadow .3s var(--ease)}
+.plus[aria-checked=false] span{-webkit-text-fill-color:transparent;-webkit-text-stroke:1.3px currentColor}
+.plus[aria-checked=true] span{text-shadow:0 0 10px currentColor,0 0 26px color-mix(in srgb,currentColor 55%,transparent)}
+.plus:active span{transform:scale(.85)}
+.plus.pop span{animation:pop .45s var(--ease)}
+.plus:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:6px}
 /* when the strip comes out or goes away, all seven bars light up together in one pulse */
 @keyframes pulse{40%{opacity:1;filter:brightness(1.35) saturate(1.2)}}
 .tabbar.pulse .tab i,.tabbar.pulse .tabgap i{animation:pulse .6s var(--ease)}
@@ -100,13 +98,9 @@ button,input,select,textarea{font:inherit;color:inherit}
   .tab span{display:none}
   .tab{min-height:0;padding-bottom:9px}
   .tabbar{margin:10px -16px 14px;padding-top:calc(7px + env(safe-area-inset-top))}
-  .devbtn{width:18px;height:18px}
-  /* while the side strip is out its green slot holds the light, so the bar row keeps just the bars */
-  :root:not(.vfolded) .devbtn{display:none}
-  :root:not(.vfolded) .tabgap{padding-bottom:9px}
-  :root.vfolded .tabgap{gap:5px;padding-bottom:6px}
-  /* the color bars stay pinned at the top only while the side strip is away (then they're the way around) */
-  :root:not(.vfolded) .tabbar{position:relative}
+  .tabgap{padding-bottom:9px}
+  /* the side strip is the way around, so the color bars at the top don't need to stay pinned */
+  .tabbar{position:relative}
   .vbar{display:flex;flex-direction:column;position:fixed;z-index:25;top:0;right:0;bottom:0;width:34px;
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
     transition:transform .42s var(--ease)}
@@ -117,28 +111,13 @@ button,input,select,textarea{font:inherit;color:inherit}
     font:750 clamp(11px,1.7vh,13.5px)/1 var(--font-body);letter-spacing:.03em}
   .vtab[aria-current=page]{filter:none;margin-left:-8px;border-radius:9px 0 0 9px;box-shadow:-4px 0 12px rgba(0,0,0,.35);z-index:1}
   .vtab:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
-  /* the green slot is the review light: a white ring while the tools are off, a lit lamp while they're on */
-  .vgap .lamp{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.85);transition:background .2s,box-shadow .3s var(--ease)}
-  .vgap{filter:saturate(.75) brightness(.6)}
+  /* the green slot: the mode's color, brighter while the tools are on (the + after the name switches them) */
+  .vgap{cursor:default;filter:saturate(.75) brightness(.6)}
   :root.dev-on .vgap{filter:none}
-  :root.dev-on .vgap .lamp{background:#fff;border-color:#fff;box-shadow:0 0 10px 2px rgba(255,255,255,.8),0 0 22px 6px color-mix(in srgb,var(--k) 80%,transparent)}
-  .vgap:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
-  /* hiding is showing in reverse: the same sideways slide, off the right edge (past the open tab's tongue) */
-  :root.vfolded .vbar{transform:translateX(calc(100% + 24px));pointer-events:none}
   /* a full-screen result or roller has its own buttons along that edge, so the strip steps aside for it */
   body:has(#result.on) .vbar,body:has(#roller.on) .vbar{transform:translateX(calc(100% + 24px));pointer-events:none}
-  :root.vinit .vbar{transition:none}
-  /* the page keeps clear of the strip while it's out: its width plus the open tab's tongue, so no line
-     ends under it; the room goes with the strip when it slides away */
-  .wrap{transition:padding-right .42s var(--ease)}
-  :root:not(.vfolded) .wrap{padding-right:50px}
-  :root.vinit .wrap{transition:none}
-  /* on a phone the + is the strip's switch: filled while the strip is out, an outline while it's away */
-  .plus{pointer-events:auto;cursor:pointer}
-  .plus[aria-pressed=false] span{-webkit-text-fill-color:transparent;-webkit-text-stroke:1.3px currentColor}
-  .plus:active span{transform:scale(.85)}
-  .plus.pop span{animation:pop .45s var(--ease)}
-  .plus:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:6px}
+  /* the page keeps clear of the strip: its width plus the open tab's tongue, so no line ends under it */
+  .wrap{padding-right:50px}
 }
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(90deg)}100%{transform:scale(1) rotate(90deg)}}
 [data-tabs=chip] .tab[aria-selected=true] span{opacity:1}
@@ -646,7 +625,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
   <button class="vtab" type="button" data-tab="how" style="--k:var(--c-warning)"><span>How it works</span></button>
   <button class="vtab" type="button" data-tab="layer" style="--k:var(--c-quote)"><span>Synesthesize</span></button>
   <button class="vtab" type="button" data-tab="free" style="--k:var(--c-date)"><span>Free Rain</span></button>
-  <button class="vgap" id="vdev" type="button" aria-pressed="false" aria-label="Review mode" style="--k:var(--c-link)"><i class="lamp" aria-hidden="true"></i></button>
+  <span class="vgap" aria-hidden="true" style="--k:var(--c-link)"></span>
   <button class="vtab" type="button" data-tab="editor" style="--k:var(--c-id)"><span>Editor</span></button>
   <button class="vtab" type="button" data-tab="roller" style="--k:var(--c-number)"><span>Roller</span></button>
   <button class="vtab" type="button" data-tab="core" style="--k:var(--c-term)"><span>Core Pool</span></button>
@@ -657,7 +636,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
     <div class="brand">
       <svg class="glyph" id="glyph" viewBox="8 38 188 141" aria-hidden="true"><rect data-i="6" x="170" y="56" width="20" height="112" rx="5" fill="#b394ff" transform="rotate(-12 190 168)"/><rect data-i="0" x="22" y="50" width="20" height="118" rx="5" fill="#ff6b6b"/><rect data-i="1" x="44" y="72" width="18" height="96" rx="5" fill="#ff9f5a"/><rect data-i="2" x="64" y="40" width="24" height="128" rx="5" fill="#f2c14e"/><rect data-i="3" x="90" y="64" width="18" height="104" rx="5" fill="#5fd38d"/><rect data-i="4" x="110" y="48" width="22" height="120" rx="5" fill="#3dd6d0"/><rect data-i="5" x="134" y="78" width="18" height="90" rx="5" fill="#6cb4ff"/><rect class="shelf" x="10" y="166" width="184" height="11" rx="5.5"/></svg>
       <h1 class="mark" id="mark" aria-label="Synesthetic Layer"></h1>
-      <button class="plus" id="vplus" type="button" aria-label="Tab strip" aria-pressed="true" aria-controls="vbar"><span aria-hidden="true">+</span></button>
+      <button class="plus" id="vplus" type="button" role="switch" aria-checked="false" aria-label="Review mode" title="Review mode: highlight text to mark it, triple-click for a screenshot"><span aria-hidden="true">+</span></button>
     </div>
     <div class="top-acts">
       <button class="pill" id="install" hidden>Install app</button>
@@ -668,7 +647,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
     <button class="tab" role="tab" id="t-how" data-tab="how" aria-controls="v-how" style="--k:var(--c-warning);--ok:var(--on-warning)"><i></i><span><b>How it works</b></span></button>
     <button class="tab" role="tab" id="t-layer" data-tab="layer" aria-controls="v-layer" style="--k:var(--c-quote);--ok:var(--on-quote)"><i></i><span><b>Synes&shy;thesize</b></span></button>
     <button class="tab" role="tab" id="t-free" data-tab="free" aria-controls="v-free" style="--k:var(--c-date);--ok:var(--on-date)"><i></i><span><b>Free Rain</b></span></button>
-    <span class="tabgap" style="--k:var(--c-link);--ok:var(--on-link)"><i aria-hidden="true"></i><button class="devbtn" id="set-dev" type="button" role="switch" aria-checked="false" aria-label="Review mode" title="Review mode: highlight text to mark it, triple-click for a screenshot"></button></span>
+    <span class="tabgap" style="--k:var(--c-link);--ok:var(--on-link)"><i aria-hidden="true"></i></span>
     <button class="tab" role="tab" id="t-editor" data-tab="editor" aria-controls="v-editor" style="--k:var(--c-id);--ok:var(--on-id)"><i></i><span><b>Editor</b></span></button>
     <button class="tab" role="tab" id="t-roller" data-tab="roller" aria-controls="v-roller" style="--k:var(--c-number);--ok:var(--on-number)"><i></i><span><b>Roller</b></span></button>
     <button class="tab" role="tab" id="t-core" data-tab="core" aria-controls="v-core" style="--k:var(--c-term);--ok:var(--on-term)"><i></i><span><b>Core Pool</b></span></button>
@@ -1782,27 +1761,16 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
     }, 30);
   }
   document.querySelectorAll('.tab,.vtab').forEach(function(b){ b.onclick = function(){ setTab(b.getAttribute('data-tab')); }; });
-  // phones: the + after the name shows or hides the side strip (filled while it's out); it slides the same
-  // way in and out, and the header's seven bars pulse together each time
-  function setFold(folded, animate){
-    root.classList.toggle('vfolded', folded);
-    lsSet('synapp.vbar', folded ? 'folded' : 'open');
-    var p = $('vplus');
-    p.setAttribute('aria-pressed', folded ? 'false' : 'true');
-    measureTabs();
-    if (animate && !calmNow()){
-      p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
-      setTimeout(function(){ p.classList.remove('pop'); }, 500);
-      var tb = $('tabbar'); tb.classList.remove('pulse'); void tb.offsetWidth; tb.classList.add('pulse');
-      setTimeout(function(){ tb.classList.remove('pulse'); }, 700);
-    }
-  }
+  // the + after the name is the review switch (dev.js); each flip pops it and pulses the header's seven bars
   function calmNow(){ return root.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
-  $('vplus').onclick = function(){ setFold(!root.classList.contains('vfolded'), true); };
-  // the saved state applies without sliding when the page opens
-  root.classList.add('vinit');
-  setFold(lsGet('synapp.vbar') === 'folded', false);
-  setTimeout(function(){ root.classList.remove('vinit'); }, 60);
+  function flashPlus(){
+    if (calmNow()) return;
+    var p = $('vplus'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+    setTimeout(function(){ p.classList.remove('pop'); }, 500);
+    var tb = $('tabbar'); tb.classList.remove('pulse'); void tb.offsetWidth; tb.classList.add('pulse');
+    setTimeout(function(){ tb.classList.remove('pulse'); }, 700);
+  }
+  measureTabs();
   $('tabbar').addEventListener('keydown', function(e){
     var i = TABS.indexOf(cur);
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
@@ -3324,7 +3292,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
   if (obs) obs.observe(wrap, {childList: true, characterData: true, subtree: true});
   setUi(uiOn);
   // for developer mode (/dev.js): the app's toast and which tab is open
-  window.synApp = {toast: toast, tab: function(){ return cur; }, setTab: setTab, style: styleForServer, pushStyle: pushStyle,
+  window.synApp = {toast: toast, tab: function(){ return cur; }, setTab: setTab, style: styleForServer, pushStyle: pushStyle, flash: flashPlus,
     // for the Roller (/roller.js)
     ask: ask, el: el, fonts: FONTS, useFont: useFont, lsGet: lsGet, lsSet: lsSet, calm: calmNow,
     st: function(){ return st; }, save: function(){ save(); }, rainbow: function(){ return RAINBOW.filter(cat).map(function(n){ return col(cat(n), theme()); }); },

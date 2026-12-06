@@ -1,7 +1,7 @@
 /* Review mode and the change log.
  *
- * The round light under the green bar (in the green slot of the side strip on a phone) turns the tools on:
- * highlight text, or triple-click (triple-tap) for a screenshot frame. Either way the marks come up first
+ * The + after the name turns the tools on (it lights up while they are): highlight text, or triple-click
+ * (triple-tap) for a screenshot frame. Either way the marks come up first
  * (Good, Not good, Fix/idea); picking one opens the comment window, with Submit and Skip. Off, none of it
  * runs. A note goes to the fixes store (python fixes.py list) when the app runs on the owner's computer or
  * the site has a store; anywhere else it is kept on this device, to copy into a Claude chat.
@@ -160,19 +160,18 @@
   function setOn(on, quiet){
     lsSet(ON_KEY, on ? '1' : '0');
     root.classList.toggle('dev-on', on);
-    var sw = $('set-dev'); if (sw) sw.setAttribute('aria-checked', on ? 'true' : 'false');
-    var vd = $('vdev'); if (vd) vd.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var p = $('vplus'); if (p) p.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (!quiet && app.flash) app.flash();
     var more = $('dev-more'); if (more) more.hidden = !on;
     devStatus();
     if (on) refreshFixes(); else { hideBar(); closeShot(); if (noteD && noteD.open) noteD.close(); }
     if (!quiet) toast(on ? 'Tools on: highlight text, or triple-tap for a screenshot' : 'Tools off');
   }
 
-  // ================= the light, and the notes card in Settings =================
+  // ================= the switch (the + after the name), and the notes card in Settings =================
   function settingsCard(){
-    var sw = $('set-dev'); if (!sw) return;
-    sw.addEventListener('click', function(){ setOn(!isOn()); });
-    var vd = $('vdev'); if (vd) vd.addEventListener('click', function(){ setOn(!isOn()); });
+    var p = $('vplus'); if (!p || !$('dev-copy')) return;
+    p.addEventListener('click', function(){ setOn(!isOn()); });
     Array.prototype.forEach.call(document.querySelectorAll('iframe'), function(f){ if (!f.closest('#roller')) hookFrame(f); });
     $('dev-copy').addEventListener('click', copyNotes);
     $('dev-share').addEventListener('click', shareNotes);
@@ -184,7 +183,7 @@
   function devStatus(){
     var s = $('dev-status'); if (!s) return;
     var how = 'Highlight text, or triple-click (triple-tap on a phone) for a screenshot, then pick Good, Not good or Fix/idea. ';
-    if (!isOn()) s.textContent = 'Press the round light under the color bars at the top of the page (on a phone, in the green slot of the side strip). ' + how.replace(/^H/, 'Then h');
+    if (!isOn()) s.textContent = 'Press the + after the name at the top of the page. ' + how.replace(/^H/, 'Then h');
     else s.textContent = how + (toStore() ? 'Notes go straight to Claude’s list.' : 'Notes are kept on this device: press Copy for Claude, then paste into your Claude chat.');
   }
 
