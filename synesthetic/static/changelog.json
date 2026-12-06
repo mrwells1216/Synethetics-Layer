@@ -1,14 +1,25 @@
 [
  {
-  "sha": "cd30026169018d169b0b3a9c34e9cda6cd139cc5",
-  "short": "cd30026",
-  "date": "2026-12-05T23:07:21-06:00",
+  "sha": "f1cff8048cb5dc05fb13f1c1c402b48628c4adb5",
+  "short": "f1cff80",
+  "date": "2026-12-05T23:22:12-06:00",
+  "title": "Phones: smaller text, tab names under the bars, no side strip",
+  "body": "The side strip down the right edge is gone. On a phone the seven bars carry their names again, as on a computer, and stay pinned at the top while the page scrolls. Body text is 15px there (17px before), with headings, pills and hints a step smaller to match.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/f1cff8048cb5dc05fb13f1c1c402b48628c4adb5"
+ },
+ {
+  "sha": "aa521f8c840b6aec41b0b95972f425f7a6b1bfe7",
+  "short": "aa521f8",
+  "date": "2026-12-05T23:07:26-06:00",
   "title": "Phones: a quick double tap no longer zooms the page",
   "body": "Tapping the + twice in a row (on, then off) counted as a double tap in Safari and zoomed the whole page in. Taps on the app never zoom now; pinching still does.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/cd30026169018d169b0b3a9c34e9cda6cd139cc5"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/aa521f8c840b6aec41b0b95972f425f7a6b1bfe7"
  },
  {
   "sha": "419bc22eca76cdc433cf5f8318e19c9e26cbee48",
