@@ -1,14 +1,25 @@
 [
  {
-  "sha": "53c187aeded595ad24f752a66b3bfb7df6755b06",
-  "short": "53c187a",
-  "date": "2026-11-27T08:53:15-06:00",
+  "sha": "8cde2ae3951347a5d96522868b47e602524e2327",
+  "short": "8cde2ae",
+  "date": "2026-12-05T22:45:01-06:00",
+  "title": "Synesthetic+ on every screen",
+  "body": "The + after the name showed only on phones, where it is the side strip's switch. It is now part of the name everywhere, at the name's size and in the next color of its cycle; on a phone it still folds the strip.",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/8cde2ae3951347a5d96522868b47e602524e2327"
+ },
+ {
+  "sha": "abf8959a669ca71863da1b916c234c96cb075b3a",
+  "short": "abf8959",
+  "date": "2026-11-27T08:53:16-06:00",
   "title": "Roller: keep the passage and its enhancers between visits",
   "body": "The Roller's passage, with every enhancer and line spacing on it, is kept in this browser and comes back on the next visit. It is stored as paragraphs of text runs and looks, not as page markup, and each look is cleaned again when it loads. Default passage starts over. How to use the Roller says so.",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/53c187aeded595ad24f752a66b3bfb7df6755b06"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/abf8959a669ca71863da1b916c234c96cb075b3a"
  },
  {
   "sha": "a0fa1b7c550d848b44bb9d16cde308d803e098fd",

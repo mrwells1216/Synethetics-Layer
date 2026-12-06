@@ -86,7 +86,13 @@ button,input,select,textarea{font:inherit;color:inherit}
    layer. Names read bottom to top, so the bottom of the letters faces the screen edge. The glowing plus after
    the name (Synesthetic+) shows or hides it: filled while the strip is out, an outline while it's away. */
 .brand{display:flex;align-items:flex-start;gap:0;min-width:0}
-.vbar,.plus{display:none}
+.vbar{display:none}
+/* the + is the name's last letter on every screen: same font, size and weight, the next color in its cycle.
+   On a phone it is also the strip's switch (below); elsewhere it is just the name */
+.plus{all:unset;box-sizing:border-box;display:block;flex:none;margin-left:.01em;padding:0 .08em 0 0;pointer-events:none;
+  font-family:var(--font-head);font-weight:650;font-size:clamp(2.1rem,10vw,2.9rem);line-height:.95;letter-spacing:-.02em;
+  -webkit-tap-highlight-color:transparent;transition:color .4s var(--ease)}
+.plus span{display:inline-block;transition:transform .3s var(--ease)}
 /* when the strip comes out or goes away, all seven bars light up together in one pulse */
 @keyframes pulse{40%{opacity:1;filter:brightness(1.35) saturate(1.2)}}
 .tabbar.pulse .tab i,.tabbar.pulse .tabgap i{animation:pulse .6s var(--ease)}
@@ -127,12 +133,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   .wrap{transition:padding-right .42s var(--ease)}
   :root:not(.vfolded) .wrap{padding-right:50px}
   :root.vinit .wrap{transition:none}
-  /* the + is the name's last letter: same font, size and weight, the next color in its cycle; filled while
-     the strip is out, an outline while it's away */
-  .plus{all:unset;box-sizing:border-box;display:block;flex:none;margin-left:.01em;padding:0 .08em 0 0;cursor:pointer;
-    font-family:var(--font-head);font-weight:650;font-size:clamp(2.1rem,10vw,2.9rem);line-height:.95;letter-spacing:-.02em;
-    -webkit-tap-highlight-color:transparent;transition:color .4s var(--ease)}
-  .plus span{display:inline-block;transition:transform .3s var(--ease)}
+  /* on a phone the + is the strip's switch: filled while the strip is out, an outline while it's away */
+  .plus{pointer-events:auto;cursor:pointer}
   .plus[aria-pressed=false] span{-webkit-text-fill-color:transparent;-webkit-text-stroke:1.3px currentColor}
   .plus:active span{transform:scale(.85)}
   .plus.pop span{animation:pop .45s var(--ease)}
@@ -607,7 +609,7 @@ select.tb{width:auto;max-width:14em;padding:7px 30px 7px 11px;border-radius:10px
 @media (min-width:600px){.tab{font-size:14px}}
 @media (min-width:960px){
   .wrap{width:min(1180px,100%);padding:36px 40px 56px}
-  .mark{font-size:3.4rem}
+  .mark,.plus{font-size:3.4rem}
   .tabbar{gap:5px;margin:20px -40px 32px;padding:14px 40px 0}
   .tab{font-size:15px}
   .lede{font-size:1.08em}
