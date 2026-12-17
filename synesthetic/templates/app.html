@@ -658,7 +658,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="Pages">
     <button class="tab" role="tab" id="t-how" data-tab="how" aria-controls="v-how" style="--k:var(--c-warning);--ok:var(--on-warning)"><i></i><span><b>How it works</b></span></button>
-    <button class="tab" role="tab" id="t-layer" data-tab="layer" aria-controls="v-layer" style="--k:var(--c-quote);--ok:var(--on-quote)"><i></i><span><b>Synes&shy;thesize</b></span></button>
+    <button class="tab" role="tab" id="t-layer" data-tab="layer" aria-controls="v-layer" style="--k:var(--c-quote);--ok:var(--on-quote)"><i></i><span><b>Synesthesize</b></span></button>
     <button class="tab" role="tab" id="t-free" data-tab="free" aria-controls="v-free" style="--k:var(--c-date);--ok:var(--on-date)"><i></i><span><b>Free Rain</b></span></button>
     <button class="tab" role="tab" id="t-editor" data-tab="editor" aria-controls="v-editor" style="--k:var(--c-id);--ok:var(--on-id)"><i></i><span><b>Editor</b></span></button>
     <button class="tab" role="tab" id="t-roller" data-tab="roller" aria-controls="v-roller" style="--k:var(--c-number);--ok:var(--on-number)"><i></i><span><b>Roller</b></span></button>
@@ -1846,6 +1846,23 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     root.style.setProperty('--tabh', (cs.position === 'sticky' ? tb.offsetHeight + (parseFloat(cs.top) || 0) : 0) + 'px');
   }
   window.addEventListener('resize', measureTabs);
+  // a one-word tab name stays whole on one line: first its letters close up a little, then it shrinks only as far
+  // as it has to, so the other names keep their size
+  function fitTabs(){
+    document.querySelectorAll('.tab span b').forEach(function(b){
+      if (/\s/.test(b.textContent.trim())) return;
+      b.style.letterSpacing = ''; b.style.fontSize = ''; b.style.whiteSpace = 'nowrap';
+      var tab = b.closest('.tab'), gap = parseFloat(getComputedStyle(tab.parentNode).columnGap) || 0;
+      var room = tab.clientWidth + gap;   // it may reach into the gap beside it, but never into the next name
+      if (!room || b.getBoundingClientRect().width <= room) return;
+      b.style.letterSpacing = '-.06em';
+      var fs = parseFloat(getComputedStyle(b).fontSize);
+      while (b.getBoundingClientRect().width > room && fs > 7){ fs -= .25; b.style.fontSize = fs + 'px'; }
+    });
+  }
+  window.addEventListener('resize', fitTabs);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
+  fitTabs();
 
   // ================= How it works =================
   // Formula: each kind shown the way it lands in real text (the same detection every document gets, so only
@@ -3271,7 +3288,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
   setCalm(calm);
   function setTabStyle(v){
     v = ['plain', 'color', 'chip'].indexOf(v) >= 0 ? v : 'color';
-    lsSet('synapp.tabs', v); root.setAttribute('data-tabs', v); segSet('set-tabs', v);
+    lsSet('synapp.tabs', v); root.setAttribute('data-tabs', v); segSet('set-tabs', v); if (typeof fitTabs === 'function') fitTabs();
   }
   setTabStyle(lsGet('synapp.tabs'));
   $('set-tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) setTabStyle(b.getAttribute('data-v')); });

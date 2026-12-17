@@ -1,14 +1,25 @@
 [
  {
-  "sha": "fe6810e87fa59579c60cbdd641a99b86c9392c6c",
-  "short": "fe6810e",
+  "sha": "b1e8a3f790989a29cb53f71bcd717f75269678a6",
+  "short": "b1e8a3f",
+  "date": "2026-12-17T06:03:27+00:00",
+  "title": "Phones: Synesthesize stays one word in the tab bar, closing up and shrinking only as needed",
+  "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/b1e8a3f790989a29cb53f71bcd717f75269678a6"
+ },
+ {
+  "sha": "7c15082a070c37d2e53fefaec3e9bc3f4dbb5d30",
+  "short": "7c15082",
   "date": "2026-12-17T05:56:39+00:00",
   "title": "Roller: underline styles, letter case, glow strength and a box; a subtle line between sections",
   "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/fe6810e87fa59579c60cbdd641a99b86c9392c6c"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/7c15082a070c37d2e53fefaec3e9bc3f4dbb5d30"
  },
  {
   "sha": "d2558f82a9319741ed340dfcab532685259d46df",
