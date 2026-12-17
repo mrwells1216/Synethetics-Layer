@@ -47,7 +47,7 @@ def test_roller_tab_and_its_scripts(server):
         assert r.status == 200 and "javascript" in r.headers["Content-Type"]
     menu = urllib.request.urlopen(server + "/roller-menu.js", timeout=10).read().decode()
     ids = re.findall(r"\{id: '(\w+)'", menu)
-    assert ids == ["bold", "ital", "under", "strike", "color", "amp", "glow", "font", "hl", "space", "caps", "up", "down",
+    assert ids == ["bold", "ital", "under", "strike", "color", "amp", "glow", "font", "box", "case", "hl", "space", "caps", "up", "down",
                    "multi", "clear"]   # the blocks, in order (the bar scrolls sideways)
 
 

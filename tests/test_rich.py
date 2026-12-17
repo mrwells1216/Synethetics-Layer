@@ -57,3 +57,16 @@ def test_strike_and_glow_are_kept_and_drawn():
     # both lines are bands over the text's own background: two images, the strike near the middle
     assert "background-position:left top,left 58%" in css and "background-size:100% 2px,100% 3px" in css
     assert clean_rich({"glow": {"color": "red"}}) == {"glow": {}}   # a bad color falls back to the text's own
+
+
+def test_line_styles_case_glow_strength_and_box():
+    from synesthetic.render import clean_rich, rich_css
+    lk = clean_rich({"underline": {"w": 2, "style": "wavy"}, "strike": {"style": "dashed"}, "overline": {"style": "solid"},
+                     "case": "small", "glow": {"color": "#F2C14E", "s": 3}, "box": {"w": 2, "color": "#5FD38D", "style": "dotted"}})
+    assert lk == {"underline": {"w": 2, "style": "wavy"}, "strike": {"style": "dashed"}, "overline": {}, "case": "small",
+                  "glow": {"color": "#f2c14e", "s": 3}, "box": {"w": 2, "color": "#5fd38d", "style": "dotted"}}
+    css = rich_css(lk)
+    assert "text-decoration-style:wavy" in css and "repeating-linear-gradient(90deg" in css
+    assert "font-variant-caps:small-caps" in css and "0 0 .7em #f2c14e" in css
+    assert "border:2px dotted #5fd38d" in css
+    assert clean_rich({"case": "shout", "glow": {"s": 9}, "box": {"style": "zigzag"}}) == {"glow": {}, "box": {}}

@@ -124,6 +124,10 @@ body{transition:background .4s var(--ease)}
 .sec{font-family:var(--font-head);font-size:1.3rem;font-weight:650;margin:30px 0 10px}
 .sec-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .sec-row .sec{margin-bottom:10px}
+/* a subtle line between a page's sections */
+.sep{border:0;height:1px;margin:30px 0 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--line) 85%,transparent) 12%,color-mix(in srgb,var(--line) 85%,transparent) 88%,transparent)}
+.sep + .sec,.sep + .sec-row .sec{margin-top:22px}
+.sep + .field{margin-top:18px}
 /* Headers: ALL CAPS in a slightly darker ink than the body (white fought the line), with a dark bronze line
    running behind the letters (on every line of a long one) */
 .vh,.sec,.card h3{--hl:var(--strike);color:var(--ink);text-transform:uppercase;letter-spacing:.03em;
@@ -620,6 +624,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
   .howto{margin:0;padding:2px 0 12px}
   .hcard{flex-basis:230px}
   .thumbs{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+  .sep.col{display:none}   /* a column's top line only shows while the columns are stacked */
   .ed-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:start}
   .st-side{position:sticky;top:calc(var(--tabh) + 16px)}
   #ed-frame{height:min(640px,calc(100vh - var(--tabh) - 150px))}
@@ -682,6 +687,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
       </div>
     </div>
 
+    <hr class="sep" aria-hidden="true">
     <h3 class="sec">Customize</h3>
     <p class="sub">Famous writing and everyday documents, already colored. Change the switches and watch the page change.</p>
     <div class="show">
@@ -743,10 +749,12 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
         <div class="msg" id="msg" role="status" aria-live="polite"></div>
       </div>
       <div>
+        <hr class="sep col" aria-hidden="true">
         <h3 class="sec">Quick how-to</h3>
         <div class="howto" id="howto" tabindex="0" aria-label="Quick how-to, scroll sideways"></div>
       </div>
     </div>
+    <hr class="sep" aria-hidden="true">
     <div class="sec-row"><h3 class="sec">Recent</h3><button class="link" data-go="settings" data-sv="recent">See all</button></div>
     <div class="thumbs" id="recent-thumbs"></div>
   </section>
@@ -797,6 +805,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     <div class="field"><span class="flabel">Editing</span>
       <div class="prof-row"><div class="seg" id="ed-prof"></div><div class="seg" id="ed-prof-acts" hidden><button id="ed-prof-rename">Rename</button><button id="ed-prof-del">Delete</button></div></div>
       <p class="hint" id="ed-prof-note"></p><p class="hint" id="ed-chat"></p></div>
+    <hr class="sep" aria-hidden="true">
     <div class="ed-grid">
       <div class="st-side">
         <div class="field"><span class="flabel">Passage</span><div class="seg" id="ed-pass"></div></div>
@@ -813,6 +822,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
           </div></details>
       </div>
       <div>
+        <hr class="sep col" aria-hidden="true">
         <h3 class="sec">Categories</h3>
         <p class="hint">Each switch turns a category off everywhere. Tap a name to change its look.</p>
         <div class="card" id="ed-rail"></div>
@@ -831,6 +841,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
           </div>
           <div class="actions"><button class="pill" id="ed-look-reset">Back to the default</button><button class="pill" id="ed-look-close">Done</button></div>
         </div>
+        <hr class="sep" aria-hidden="true">
         <h3 class="sec">Page</h3>
         <div class="field"><span class="flabel">Color scheme</span><div class="schemes" id="schemes"></div></div>
         <div class="field"><span class="flabel">Highlight style</span>
@@ -842,6 +853,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
         <label class="field"><span class="flabel">Text size <output id="sz-o"></output></span><input type="range" id="f-size" min="80" max="150" step="5"></label>
         <details class="more"><summary>AI meaning colors (command line only)</summary><div class="card" id="c-meaning"></div></details>
 
+        <hr class="sep" aria-hidden="true">
         <h3 class="sec" id="wordbank">Word Bank</h3>
         <p class="hint">Your own words and phrases. Each gets its own look, or counts as a category of your choosing. A Word Bank word wins over what the detector found.</p>
         <label class="sw-row" style="margin:6px 0 12px"><input type="checkbox" role="switch" id="wb-on"><span>Use the Word Bank<small>Turn it off to set your words aside without losing them.</small></span></label>
@@ -920,6 +932,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     <h3 class="sec">Formula</h3>
     <p class="hint">The default enhancers: one per kind of detail. Tap Edit to change a kind's look with the Roller's enhancer bar; the switch turns a kind off everywhere.</p>
     <div class="card" id="cp-formula" data-plain></div>
+    <hr class="sep" aria-hidden="true">
     <h3 class="sec">Core enhancers</h3>
     <p class="hint">Your own words and phrases, each with its own look. They win over the Formula. Layers you add from a preset roller land here.</p>
     <div class="card">
@@ -1130,9 +1143,11 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
   // one Roller look: every enhancer the bar can set, checked the same way render.py clean_rich checks it
   var HEX = /^#[0-9a-f]{6}$/i;
   function num(v, lo, hi){ return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? Math.round(v * 1000) / 1000 : undefined; }
+  var LINE_STYLES = ['solid', 'dotted', 'dashed', 'double', 'wavy'], CASES = ['lower', 'title', 'small'];
   function cleanLine(v){
     if (!v || typeof v !== 'object') return undefined;
     var o = {}, w = num(v.w, 1, 6); if (w) o.w = w; if (HEX.test(v.color || '')) o.color = v.color.toLowerCase();
+    if (LINE_STYLES.indexOf(v.style) > 0) o.style = v.style;   // solid is the default, so it isn't stored
     return o;
   }
   function cleanRich(l){
@@ -1143,8 +1158,12 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     if (FONTS[l.font]) o.font = l.font;
     if (HEX.test(l.color || '')) o.color = l.color.toLowerCase();
     var sz = num(l.size, 10, 64); if (sz) o.size = sz;
-    ['underline', 'overline', 'strike'].forEach(function(k){ var x = cleanLine(l[k]); if (x) o[k] = x; });
-    if (l.glow && typeof l.glow === 'object'){ var g = {}; if (HEX.test(l.glow.color || '')) g.color = l.glow.color.toLowerCase(); o.glow = g; }
+    if (CASES.indexOf(l['case']) >= 0) o['case'] = l['case'];
+    ['underline', 'overline', 'strike', 'box'].forEach(function(k){ var x = cleanLine(l[k]); if (x) o[k] = x; });
+    if (l.glow && typeof l.glow === 'object'){
+      var g = {}; if (HEX.test(l.glow.color || '')) g.color = l.glow.color.toLowerCase();
+      if ([1, 2, 3].indexOf(l.glow.s) >= 0) g.s = l.glow.s; o.glow = g;
+    }
     if (l.hl && typeof l.hl === 'object'){
       var h = {}; if (HEX.test(l.hl.color || '')) h.color = l.hl.color.toLowerCase();
       var hh = num(l.hl.h, 20, 100); if (hh) h.h = hh;
@@ -1421,6 +1440,14 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     }).join('');
   }
   // a Roller look as CSS: the bar's enhancers (render.py rich_css writes the same)
+  var GLOWS = {1: '0 0 .22em C', 2: '0 0 .4em C,0 0 .12em C', 3: '0 0 .7em C,0 0 .3em C,0 0 .08em C'};
+  function band(ln, pos){   // an overline or strikethrough as a background band, in its line style (wavy draws solid)
+    var c = ln.color || 'currentColor', w = ln.w || 2, g = Math.max(w, 2);
+    if (ln.style === 'dashed') return ['repeating-linear-gradient(90deg,' + c + ' 0 .4em,transparent .4em .6em)', pos, '100% ' + w + 'px'];
+    if (ln.style === 'dotted') return ['repeating-linear-gradient(90deg,' + c + ' 0 ' + g + 'px,transparent ' + g + 'px ' + (g * 2.5) + 'px)', pos, '100% ' + w + 'px'];
+    if (ln.style === 'double') return ['linear-gradient(' + c + ' 0 ' + w + 'px,transparent ' + w + 'px ' + (w + g) + 'px,' + c + ' ' + (w + g) + 'px ' + (2 * w + g) + 'px)', pos, '100% ' + (2 * w + g) + 'px'];
+    return ['linear-gradient(' + c + ',' + c + ')', pos, '100% ' + w + 'px'];
+  }
   function richCss(l){
     var d = [];
     if (l.weight) d.push('font-weight:' + l.weight);
@@ -1428,27 +1455,31 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     if (l.font && FONTS[l.font]){ useFont(l.font); d.push('font-family:' + FONTS[l.font].stack); }
     if (l.size) d.push('font-size:' + l.size + 'px');
     if (l.caps) d.push('text-transform:uppercase');
+    if (l['case'] === 'lower') d.push('text-transform:lowercase');   // a chosen case wins over Caps
+    if (l['case'] === 'title') d.push('text-transform:capitalize');
+    if (l['case'] === 'small') d.push('text-transform:none;font-variant-caps:small-caps');
     if (l.ls != null) d.push('letter-spacing:' + l.ls + 'em');
     if (l.ws != null) d.push('word-spacing:' + l.ws + 'em');
     if (l.lh != null) d.push('line-height:' + l.lh);
     var color = l.color;
-    if (l.underline) d.push('text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:' + (l.underline.w || 2) + 'px;text-underline-offset:.22em;text-decoration-color:' + (l.underline.color || 'currentColor'));
-    var bg = [], lines = [], pad = 0;   // lines: [color, position, height] drawn as background bands
-    if (l.overline) lines.push([l.overline.color || 'currentColor', 'left top', (l.overline.w || 2) + 'px']);
-    if (l.strike) lines.push([l.strike.color || 'currentColor', 'left 58%', (l.strike.w || 2) + 'px']);
-    lines.forEach(function(x){ bg.push('linear-gradient(' + x[0] + ',' + x[0] + ') ' + x[1] + '/100% ' + x[2] + ' no-repeat'); });
-    if (l.glow){ var gc = l.glow.color || 'currentColor'; d.push('text-shadow:0 0 .4em ' + gc + ',0 0 .12em ' + gc); }
+    if (l.underline) d.push('text-decoration-line:underline;text-decoration-style:' + (l.underline.style || 'solid') + ';text-decoration-thickness:' + (l.underline.w || 2) + 'px;text-underline-offset:.22em;text-decoration-color:' + (l.underline.color || 'currentColor'));
+    var bg = [], lines = [], pad = 0;   // lines: [image, position, size] drawn as background bands
+    if (l.overline) lines.push(band(l.overline, 'left top'));
+    if (l.strike) lines.push(band(l.strike, 'left 58%'));
+    lines.forEach(function(x){ bg.push(x[0] + ' ' + x[1] + '/' + x[2] + ' no-repeat'); });
+    if (l.glow){ var gc = l.glow.color || 'currentColor'; d.push('text-shadow:' + GLOWS[l.glow.s || 2].replace(/C/g, gc)); }
+    if (l.box){ d.push('border:' + (l.box.w || 1) + 'px ' + (l.box.style === 'wavy' ? 'solid' : l.box.style || 'solid') + ' ' + (l.box.color || 'currentColor') + ';border-radius:.25em'); pad = .12; }
     if (l.hl){
       var hc = l.hl.color || '#f2c14e', h = l.hl.h || 100;
       bg.push('linear-gradient(' + hc + ',' + hc + ') center/100% ' + h + '% no-repeat');
-      pad = l.hl.w != null ? l.hl.w : .08;
+      pad = Math.max(pad, l.hl.w != null ? l.hl.w : .08);
       if (!color && HEX.test(hc) && h >= 60) color = onColor(hc);   // text stays readable on a full band
     }
     if (l.hl) d.push('background:' + bg.join(',') + ';box-shadow:none');
     else if (lines.length){   // lines alone keep whatever background the text already has (a category's tint)
-      d.push('background-image:' + lines.map(function(x){ return 'linear-gradient(' + x[0] + ',' + x[0] + ')'; }).join(',') +
+      d.push('background-image:' + lines.map(function(x){ return x[0]; }).join(',') +
         ';background-position:' + lines.map(function(x){ return x[1]; }).join(',') +
-        ';background-size:' + lines.map(function(x){ return '100% ' + x[2]; }).join(',') + ';background-repeat:no-repeat');
+        ';background-size:' + lines.map(function(x){ return x[2]; }).join(',') + ';background-repeat:no-repeat');
     }
     if (pad) d.push('padding:0 ' + pad + 'em');
     if (color) d.push('color:' + color);

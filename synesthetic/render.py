@@ -179,11 +179,31 @@ def _num(v, lo, hi) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi
 
 
+_LINE_STYLES = ("solid", "dotted", "dashed", "double", "wavy")
+_CASES = ("lower", "title", "small")
+_GLOWS = {1: "0 0 .22em C", 2: "0 0 .4em C,0 0 .12em C", 3: "0 0 .7em C,0 0 .3em C,0 0 .08em C"}
+
+
+def _band(ln: dict, pos: str) -> tuple[str, str, str]:
+    """An overline or strikethrough as a background band (image, position, size), in its line style; wavy draws solid."""
+    c, w = ln.get("color", "currentColor"), ln.get("w", 2)
+    g = max(w, 2)
+    st = ln.get("style")
+    if st == "dashed":
+        return f"repeating-linear-gradient(90deg,{c} 0 .4em,transparent .4em .6em)", pos, f"100% {w:g}px"
+    if st == "dotted":
+        return f"repeating-linear-gradient(90deg,{c} 0 {g:g}px,transparent {g:g}px {g * 2.5:g}px)", pos, f"100% {w:g}px"
+    if st == "double":
+        return (f"linear-gradient({c} 0 {w:g}px,transparent {w:g}px {w + g:g}px,{c} {w + g:g}px {2 * w + g:g}px)",
+                pos, f"100% {2 * w + g:g}px")
+    return f"linear-gradient({c},{c})", pos, f"100% {w:g}px"
+
+
 def clean_rich(v) -> dict:
     """A Roller look (the enhancers the app's bar sets), checked the same way the app's cleanRich checks it:
     weight, italic, caps, font, color, size (px), underline and overline {w, color}, highlight
-    {color, h (% of the line), w (em each side)}, strike {w, color}, glow {color}, letter, word and line
-    spacing. Anything else is dropped."""
+    {color, h (% of the line), w (em each side)}, strike {w, color}, box {w, color} (a line style on each of
+    the four lines), glow {color, s (strength 1-3)}, case (lower, title, small), letter, word and line spacing. Anything else is dropped."""
     if not isinstance(v, dict):
         return {}
     o: dict = {}
@@ -198,10 +218,14 @@ def clean_rich(v) -> dict:
         o["color"] = v["color"].lower()
     if _num(v.get("size"), 10, 64):
         o["size"] = round(float(v["size"]), 3)
+    if v.get("case") in _CASES:
+        o["case"] = v["case"]
     glow = v.get("glow")
     if isinstance(glow, dict):
         o["glow"] = {"color": glow["color"].lower()} if isinstance(glow.get("color"), str) and _HEX.match(glow["color"]) else {}
-    for k in ("underline", "overline", "strike"):
+        if glow.get("s") in (1, 2, 3) and not isinstance(glow.get("s"), bool):
+            o["glow"]["s"] = glow["s"]
+    for k in ("underline", "overline", "strike", "box"):
         line = v.get(k)
         if isinstance(line, dict):
             x = {}
@@ -209,6 +233,8 @@ def clean_rich(v) -> dict:
                 x["w"] = round(float(line["w"]), 3)
             if isinstance(line.get("color"), str) and _HEX.match(line["color"]):
                 x["color"] = line["color"].lower()
+            if line.get("style") in _LINE_STYLES[1:]:   # solid is the default, so it isn't stored
+                x["style"] = line["style"]
             o[k] = x
     hl = v.get("hl")
     if isinstance(hl, dict):
@@ -240,6 +266,13 @@ def rich_css(lk: dict) -> str:
         d.append(f"font-size:{lk['size']:g}px")
     if lk.get("caps"):
         d.append("text-transform:uppercase")
+    case = lk.get("case")   # a chosen case wins over Caps
+    if case == "lower":
+        d.append("text-transform:lowercase")
+    elif case == "title":
+        d.append("text-transform:capitalize")
+    elif case == "small":
+        d.append("text-transform:none;font-variant-caps:small-caps")
     if "ls" in lk:
         d.append(f"letter-spacing:{lk['ls']:g}em")
     if "ws" in lk:
@@ -249,31 +282,36 @@ def rich_css(lk: dict) -> str:
     color = lk.get("color")
     if "underline" in lk:
         u = lk["underline"]
-        d.append(f"text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:{u.get('w', 2):g}px;"
+        d.append(f"text-decoration-line:underline;text-decoration-style:{u.get('style', 'solid')};text-decoration-thickness:{u.get('w', 2):g}px;"
                  f"text-underline-offset:.22em;text-decoration-color:{u.get('color', 'currentColor')}")
     bg, pad = [], 0.0
-    lines = []   # (color, position, height): lines drawn as background bands
+    lines = []   # (image, position, size): lines drawn as background bands
     if "overline" in lk:
-        lines.append((lk["overline"].get("color", "currentColor"), "left top", f"{lk['overline'].get('w', 2):g}px"))
+        lines.append(_band(lk["overline"], "left top"))
     if "strike" in lk:
-        lines.append((lk["strike"].get("color", "currentColor"), "left 58%", f"{lk['strike'].get('w', 2):g}px"))
-    for c, pos, h in lines:
-        bg.append(f"linear-gradient({c},{c}) {pos}/100% {h} no-repeat")
+        lines.append(_band(lk["strike"], "left 58%"))
+    for img, pos, size in lines:
+        bg.append(f"{img} {pos}/{size} no-repeat")
     if "glow" in lk:
         gc = lk["glow"].get("color", "currentColor")
-        d.append(f"text-shadow:0 0 .4em {gc},0 0 .12em {gc}")
+        d.append("text-shadow:" + _GLOWS[lk["glow"].get("s", 2)].replace("C", gc))
+    if "box" in lk:
+        b = lk["box"]
+        bs = b.get("style", "solid")
+        d.append(f"border:{b.get('w', 1):g}px {'solid' if bs == 'wavy' else bs} {b.get('color', 'currentColor')};border-radius:.25em")
+        pad = 0.12
     if "hl" in lk:
         hc, h = lk["hl"].get("color", "#f2c14e"), lk["hl"].get("h", 100)
         bg.append(f"linear-gradient({hc},{hc}) center/100% {h:g}% no-repeat")
-        pad = lk["hl"].get("w", 0.08)
+        pad = max(pad, lk["hl"].get("w", 0.08))
         if not color and h >= 60:
             color = _on(hc)
     if "hl" in lk:
         d.append("background:" + ",".join(bg) + ";box-shadow:none")
     elif lines:   # lines alone keep whatever background the text already has (a category's tint)
-        d.append("background-image:" + ",".join(f"linear-gradient({c},{c})" for c, _p, _h in lines)
-                 + ";background-position:" + ",".join(p for _c, p, _h in lines)
-                 + ";background-size:" + ",".join(f"100% {h}" for _c, _p, h in lines) + ";background-repeat:no-repeat")
+        d.append("background-image:" + ",".join(i for i, _p, _s in lines)
+                 + ";background-position:" + ",".join(p for _i, p, _s in lines)
+                 + ";background-size:" + ",".join(sz for _i, _p, sz in lines) + ";background-repeat:no-repeat")
     if pad:
         d.append(f"padding:0 {pad:g}em")
     if color:

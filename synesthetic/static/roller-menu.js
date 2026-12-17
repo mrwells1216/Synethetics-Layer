@@ -21,7 +21,10 @@
      weight 300-900, italic, underline.w / underline.color, overline.w / overline.color,
      font, color, size (px), caps, hl.color, hl.h (% of the line), hl.w (em on each side),
      ls (letter spacing, em), ws (word spacing, em), lh (line spacing, on the whole paragraph),
-     strike.w / strike.color (a line through the middle), glow.color (a soft glow around the letters) */
+     strike.w / strike.color (a line through the middle), glow.color (a soft glow around the letters),
+     glow.s (glow strength: 1 soft, 2 medium, 3 strong), box.w / box.color (a box around the words),
+     underline.style / overline.style / strike.style / box.style (solid, dotted, dashed, double; wavy on underline),
+     case (lower, title, small: wins over Caps) */
 window.ROLLER_MENU = [
   {id: 'bold', label: 'Bold', short: 'Bold', icon: 'B', quick: {type: 'flip', set: 'weight', value: 700, atLeast: 600}},
   {id: 'ital', label: 'Italic', short: 'Italic', icon: 'I', quick: {type: 'toggle', set: 'italic'}},
@@ -39,21 +42,25 @@ window.ROLLER_MENU = [
     {label: 'Underline', children: [
       {label: 'Thickness', type: 'choice', set: 'underline.w', options: [['Thin', 1], ['Regular', 2], ['Bold', 3], ['Heavy', 5]]},
       {label: 'Line Color', type: 'color', set: 'underline.color'},
+      {label: 'Style', type: 'choice', set: 'underline.style', options: [['Solid', 'solid'], ['Dotted', 'dotted'], ['Dashed', 'dashed'], ['Wavy', 'wavy'], ['Double', 'double']]},
       {label: 'Remove underline', type: 'clear', set: 'underline'},
     ]},
     {label: 'Overline', children: [
       {label: 'Thickness', type: 'choice', set: 'overline.w', options: [['Thin', 1], ['Regular', 2], ['Bold', 3], ['Heavy', 5]]},
       {label: 'Line Color', type: 'color', set: 'overline.color'},
+      {label: 'Style', type: 'choice', set: 'overline.style', options: [['Solid', 'solid'], ['Dotted', 'dotted'], ['Dashed', 'dashed'], ['Double', 'double']]},
       {label: 'Remove overline', type: 'clear', set: 'overline'},
     ]},
     {label: 'Strikethrough', children: [
       {label: 'Thickness', type: 'choice', set: 'strike.w', options: [['Thin', 1], ['Regular', 2], ['Bold', 3], ['Heavy', 5]]},
       {label: 'Line Color', type: 'color', set: 'strike.color'},
+      {label: 'Style', type: 'choice', set: 'strike.style', options: [['Solid', 'solid'], ['Dotted', 'dotted'], ['Dashed', 'dashed'], ['Double', 'double']]},
       {label: 'Remove strikethrough', type: 'clear', set: 'strike'},
     ]},
   ]},
   {id: 'glow', label: 'Glow', short: 'Glow', icon: 'G', children: [
     {label: 'Glow Color', type: 'color', set: 'glow.color'},
+    {label: 'Strength', type: 'choice', set: 'glow.s', options: [['Soft', 1], ['Medium', 2], ['Strong', 3]]},
     {label: 'Remove glow', type: 'clear', set: 'glow'},
   ]},
   {id: 'font', label: 'Font', short: 'Font', icon: 'Aa', children: [
@@ -64,6 +71,20 @@ window.ROLLER_MENU = [
       {label: 'Highlight Color', type: 'color', set: 'hl.color'},
     ]},
     {label: 'Caps', type: 'toggle', set: 'caps'},
+    {label: 'Letter Case', children: [
+      {label: 'Case', type: 'choice', set: 'case', options: [['lowercase', 'lower'], ['Title Case', 'title'], ['Small Caps', 'small']]},
+      {label: 'As written', type: 'clear', set: 'case'},
+    ]},
+  ]},
+  {id: 'box', label: 'Box around text', short: 'Box', icon: 'Bx', children: [
+    {label: 'Thickness', type: 'choice', set: 'box.w', options: [['Thin', 1], ['Regular', 2], ['Bold', 3]]},
+    {label: 'Line Color', type: 'color', set: 'box.color'},
+    {label: 'Style', type: 'choice', set: 'box.style', options: [['Solid', 'solid'], ['Dotted', 'dotted'], ['Dashed', 'dashed'], ['Double', 'double']]},
+    {label: 'Remove box', type: 'clear', set: 'box'},
+  ]},
+  {id: 'case', label: 'Letter Case', short: 'Case', icon: 'Aa', children: [
+    {label: 'Case', type: 'choice', set: 'case', options: [['lowercase', 'lower'], ['Title Case', 'title'], ['Small Caps', 'small']]},
+    {label: 'As written', type: 'clear', set: 'case'},
   ]},
   {id: 'hl', label: 'Highlight', short: 'Highlight', icon: 'hl', children: [
     {label: 'Highlight Color', type: 'color', set: 'hl.color'},

@@ -250,6 +250,8 @@
       if (b.id === 'under'){ ic.style.textDecoration = 'underline'; ic.style.textUnderlineOffset = '.18em'; }
       if (b.id === 'strike') ic.style.textDecoration = 'line-through';
       if (b.id === 'color'){ ic.style.textDecoration = 'underline'; ic.style.textDecorationThickness = '3px'; ic.style.textDecorationColor = 'var(--k)'; ic.style.color = 'var(--fg)'; }
+      if (b.id === 'box'){ ic.textContent = 'ab'; ic.style.border = '1.5px solid var(--k)'; ic.style.borderRadius = '4px'; ic.style.padding = '0 3px'; }
+      if (b.id === 'case'){ ic.textContent = 'Aa'; ic.style.fontVariantCaps = 'small-caps'; }
       if (b.id === 'glow') ic.style.textShadow = '0 0 6px var(--k),0 0 2px var(--k)';
       if (b.id === 'multi'){ ic.textContent = staged.length ? '✓' + staged.length : '≡'; }
       x.appendChild(ic); x.appendChild(el('small', null, b.short || b.label));
@@ -352,6 +354,10 @@
       it.options.forEach(function(o){
         var x = el('button', 'rd-it', o[0]); x.type = 'button'; x.setAttribute('aria-pressed', v === o[1] ? 'true' : 'false');
         if (it.set === 'weight') x.style.fontWeight = o[1];
+        if (/\.style$/.test(it.set)){ x.style.textDecoration = 'underline ' + o[1]; x.style.textUnderlineOffset = '.25em'; }
+        if (it.set === 'case') x.style.textTransform = {lower: 'lowercase', title: 'capitalize'}[o[1]] || 'none';
+        if (it.set === 'case' && o[1] === 'small') x.style.fontVariantCaps = 'small-caps';
+        if (it.set === 'glow.s') x.style.textShadow = ['', '0 0 4px', '0 0 7px', '0 0 12px'][o[1]] + ' currentColor';
         if (/\.w$/.test(it.set)) x.style.textDecoration = (it.set.indexOf('over') === 0 ? 'overline ' : 'underline ') + o[1] + 'px';
         x.onclick = function(){ act({path: it.set, mode: 'set', value: o[1]}, label(o[1]), b.id); };
         c.appendChild(x);
@@ -654,10 +660,13 @@
     if (l.font && A.fonts[l.font]) part(A.fonts[l.font].label);
     if (l.color) part('Font color', l.color);
     if (l.size) part(l.size + 'px');
-    if (l.underline) part('Underline ' + (LINES[l.underline.w] || ''), l.underline.color);
-    if (l.overline) part('Overline ' + (LINES[l.overline.w] || ''), l.overline.color);
-    if (l.strike) part('Strike ' + (LINES[l.strike.w] || ''), l.strike.color);
-    if (l.glow) part('Glow', l.glow.color || 'currentColor');
+    function ln(name, x){ part(name + ' ' + (LINES[x.w] || '') + (x.style ? ' ' + x.style : ''), x.color); }
+    if (l.underline) ln('Underline', l.underline);
+    if (l.overline) ln('Overline', l.overline);
+    if (l.strike) ln('Strike', l.strike);
+    if (l.glow) part('Glow' + (l.glow.s ? ' ' + ['', 'soft', 'medium', 'strong'][l.glow.s] : ''), l.glow.color || 'currentColor');
+    if (l.box) part('Box ' + (LINES[l.box.w] || '') + (l.box.style ? ' ' + l.box.style : ''), l.box.color);
+    if (l['case']) part({lower: 'lowercase', title: 'Title Case', small: 'Small Caps'}[l['case']]);
     if (l.hl) part('Highlight' + (l.hl.h && l.hl.h !== 100 ? ' ' + l.hl.h + '% tall' : '') + (l.hl.w ? ' +' + l.hl.w + 'em wide' : ''), l.hl.color || '#f2c14e');
     if (l.ls != null) part('Letters ' + (l.ls > 0 ? '+' : '') + l.ls + 'em');
     if (l.ws != null) part('Words +' + l.ws + 'em');
@@ -837,7 +846,7 @@
         if (l.caps) k['case'] = 'upper';
         if (l.weight) { k.bold = l.weight >= 600; k.thin = l.weight <= 300; }
         if (l.italic) k.italic = true;
-        if (l.underline){ k.underline = 'solid'; if (l.underline.color) k.ul = l.underline.color; }
+        if (l.underline){ k.underline = l.underline.style || 'solid'; if (l.underline.color) k.ul = l.underline.color; }
         if (l.size) k.scale = Math.max(.8, Math.min(2, Math.round(l.size / 17 * 100) / 100));
         k.rich = l;
         s.look[lay.cat] = k;
@@ -858,14 +867,14 @@
     if (lk.italic && r.italic == null) r.italic = true;
     if (lk['case'] === 'upper' && r.caps == null) r.caps = true;
     if (lk.scale && lk.scale !== 1 && r.size == null) r.size = Math.round(17 * lk.scale);
-    if (lk.underline && lk.underline !== 'none' && !r.underline){ r.underline = {w: 2}; if (lk.ul) r.underline.color = lk.ul; }
+    if (lk.underline && lk.underline !== 'none' && !r.underline){ r.underline = {w: 2}; if (lk.ul) r.underline.color = lk.ul; if (lk.underline !== 'solid') r.underline.style = lk.underline; }
     var c = A.color(n); if (c && !r.color) r.color = c;
     return r;
   }
   function setCatRich(n, l){   // back to the core look: the plain fields Editor and files read, the rest as rich
     var st = A.st(), color = l.color, rich = A.cleanRich(l); delete rich.color;
     var lk = {'case': l.caps ? 'upper' : 'normal', bold: (l.weight || 400) >= 600, thin: !!l.weight && l.weight <= 300, italic: !!l.italic,
-              underline: l.underline ? 'solid' : 'none', scale: l.size ? Math.max(.8, Math.min(2, Math.round(l.size / 17 * 100) / 100)) : 1};
+              underline: l.underline ? l.underline.style || 'solid' : 'none', scale: l.size ? Math.max(.8, Math.min(2, Math.round(l.size / 17 * 100) / 100)) : 1};
     if (l.underline && l.underline.color) lk.ul = l.underline.color;
     if (Object.keys(rich).length) lk.rich = rich;
     st.look[n] = lk;
