@@ -58,7 +58,7 @@ button,input,select,textarea{font:inherit;color:inherit}
    status-bar padding of its own, so it sits close under the name until it sticks */
 body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:7;pointer-events:none}
 .tabbar{position:sticky;top:env(safe-area-inset-top);z-index:6;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px calc(-1*var(--gut)) 22px;padding:10px var(--gut) 0;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;align-content:start;justify-items:center;text-align:center;padding:0 0 10px;min-height:50px;font-size:12px;font-weight:650;line-height:1.15;color:var(--muted);-webkit-hyphens:manual;hyphens:manual;overflow-wrap:anywhere}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;justify-items:center;text-align:center;padding:0 0 10px;min-height:50px;font-size:12px;font-weight:650;line-height:1.15;color:var(--muted);-webkit-hyphens:manual;hyphens:manual;overflow-wrap:anywhere}
 .tab i{display:block;width:100%;height:6px;border-radius:3px;background:var(--k);opacity:.38;transition:opacity .2s,transform .2s var(--ease)}
 .tab:hover i{opacity:.7}
 .tab[aria-selected=true]{color:var(--fg)}
@@ -108,7 +108,7 @@ body{transition:background .4s var(--ease)}
   .sec{font-size:1.2rem}
   .sub,.pill{font-size:14px}
   .hint{font-size:13.5px}
-  .tab{font-size:10px;gap:6px;padding-bottom:8px;letter-spacing:-.02em}
+  .tab{font-size:10px;gap:3px;min-height:0;padding-bottom:8px;letter-spacing:-.02em}
   .tabbar{margin:2px calc(-1*var(--gut)) 14px;padding-top:4px}
   .spectrum{margin-bottom:10px}
   .mark .lyr{margin-top:.4em}
@@ -202,7 +202,7 @@ input[type=search]{width:100%;padding:11px 14px;border-radius:999px;border:1px s
 .m-c .c{color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);padding:.04em .3em;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--c) 70%,transparent)}
 .m-d .c{color:inherit;background:none;padding:0;text-decoration-line:underline;text-decoration-color:var(--ul,var(--c));text-decoration-thickness:3px;text-underline-offset:.22em}
 
-/* How it works */
+/* Tour (how it works) */
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .steps li{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;box-shadow:var(--card-shadow)}
 .steps svg{width:64px;height:64px}
@@ -657,7 +657,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
   </header>
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="Pages">
-    <button class="tab" role="tab" id="t-how" data-tab="how" aria-controls="v-how" style="--k:var(--c-warning);--ok:var(--on-warning)"><i></i><span><b>How it works</b></span></button>
+    <button class="tab" role="tab" id="t-how" data-tab="how" aria-controls="v-how" style="--k:var(--c-warning);--ok:var(--on-warning)"><i></i><span><b>Tour</b></span></button>
     <button class="tab" role="tab" id="t-layer" data-tab="layer" aria-controls="v-layer" style="--k:var(--c-quote);--ok:var(--on-quote)"><i></i><span><b>Synesthesize</b></span></button>
     <button class="tab" role="tab" id="t-free" data-tab="free" aria-controls="v-free" style="--k:var(--c-date);--ok:var(--on-date)"><i></i><span><b>Free Rain</b></span></button>
     <button class="tab" role="tab" id="t-editor" data-tab="editor" aria-controls="v-editor" style="--k:var(--c-id);--ok:var(--on-id)"><i></i><span><b>Editor</b></span></button>
@@ -666,11 +666,11 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     <button class="tab" role="tab" id="t-settings" data-tab="settings" aria-controls="v-settings" style="--k:var(--c-reference);--ok:var(--on-reference)"><i></i><span><b>Settings</b></span></button>
   </nav>
 
-  <!-- ============ How it works ============ -->
+  <!-- ============ Tour (how it works) ============ -->
   <section class="view" id="v-how" role="tabpanel" aria-labelledby="t-how" hidden>
     <div class="how-top">
       <div>
-        <h2 class="vh">How it works</h2>
+        <h2 class="vh">Tour</h2>
         <p class="lede">Synesthetic Layer reads a document and letters each kind of detail in its own color, so numbers like 1,250, dates like Aug 14, "quotes", page 5 references and do not warnings stand out the same way every time.</p>
         <ol class="steps">
           <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="6" width="44" height="52" rx="8" style="fill:var(--doc-bg);stroke:var(--line)" stroke-width="2"/><rect x="18" y="16" width="24" height="5" rx="2.5" style="fill:var(--fg)"/><rect x="18" y="27" width="28" height="4" rx="2" style="fill:var(--line)"/><rect x="18" y="36" width="28" height="4" rx="2" style="fill:var(--line)"/><rect x="18" y="45" width="18" height="4" rx="2" style="fill:var(--line)"/><circle cx="44" cy="44" r="9" fill="none" style="stroke:var(--fg)" stroke-width="3"/><path d="M50.5 50.5l7 7" style="stroke:var(--fg)" stroke-width="3.5" stroke-linecap="round"/></svg>
@@ -986,7 +986,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
       </div>
       <div class="card">
         <h3>Starting page</h3>
-        <div class="field"><span class="flabel">Open the app on</span><div class="seg" id="set-start"><button data-v="last">Last page used</button><button data-v="how">How it works</button><button data-v="layer">Synesthesize</button><button data-v="free">Free Rain</button><button data-v="roller">Roller</button></div></div>
+        <div class="field"><span class="flabel">Open the app on</span><div class="seg" id="set-start"><button data-v="last">Last page used</button><button data-v="how">Tour</button><button data-v="layer">Synesthesize</button><button data-v="free">Free Rain</button><button data-v="roller">Roller</button></div></div>
       </div>
       <div class="card">
         <h3>Install</h3>
@@ -1846,11 +1846,10 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     root.style.setProperty('--tabh', (cs.position === 'sticky' ? tb.offsetHeight + (parseFloat(cs.top) || 0) : 0) + 'px');
   }
   window.addEventListener('resize', measureTabs);
-  // a one-word tab name stays whole on one line: first its letters close up a little, then it shrinks only as far
-  // as it has to, so the other names keep their size
+  // every tab name stays on one line: first its letters close up a little, then it shrinks only as far as it has
+  // to, so the other names keep their size
   function fitTabs(){
     document.querySelectorAll('.tab span b').forEach(function(b){
-      if (/\s/.test(b.textContent.trim())) return;
       b.style.letterSpacing = ''; b.style.fontSize = ''; b.style.whiteSpace = 'nowrap';
       var tab = b.closest('.tab'), gap = parseFloat(getComputedStyle(tab.parentNode).columnGap) || 0;
       var room = tab.clientWidth + gap;   // it may reach into the gap beside it, but never into the next name
@@ -1864,7 +1863,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
   fitTabs();
 
-  // ================= How it works =================
+  // ================= Tour (how it works) =================
   // Formula: each kind shown the way it lands in real text (the same detection every document gets, so only
   // the matched words carry the look), with the look spelled out beside its name. The grammar layer's four
   // shapes follow.

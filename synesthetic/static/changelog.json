@@ -1,14 +1,25 @@
 [
  {
-  "sha": "b1e8a3f790989a29cb53f71bcd717f75269678a6",
-  "short": "b1e8a3f",
+  "sha": "becb0a1a68f90ec6626c810006471a078e8bb26e",
+  "short": "becb0a1",
+  "date": "2026-12-17T06:08:39+00:00",
+  "title": "Tabs: How it works is Tour, every name on one line, the name sits closer to its bar",
+  "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/becb0a1a68f90ec6626c810006471a078e8bb26e"
+ },
+ {
+  "sha": "9ace5a916df519c19740db8e28839eeac565fd86",
+  "short": "9ace5a9",
   "date": "2026-12-17T06:03:27+00:00",
   "title": "Phones: Synesthesize stays one word in the tab bar, closing up and shrinking only as needed",
   "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/b1e8a3f790989a29cb53f71bcd717f75269678a6"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/9ace5a916df519c19740db8e28839eeac565fd86"
  },
  {
   "sha": "7c15082a070c37d2e53fefaec3e9bc3f4dbb5d30",
