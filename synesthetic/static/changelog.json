@@ -1,14 +1,25 @@
 [
  {
-  "sha": "efe9d7cba86ccca6423b397d6392a861c8213d27",
-  "short": "efe9d7c",
+  "sha": "1029492d67c16296c317c93b69d079f641cc7812",
+  "short": "1029492",
+  "date": "2026-12-18T05:55:05+00:00",
+  "title": "Hob: the latest from its repo (screenshot fixes upstream, orange Markup button)",
+  "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/1029492d67c16296c317c93b69d079f641cc7812"
+ },
+ {
+  "sha": "ac37c95928c1b473fba679e86eb7c4712317f58e",
+  "short": "ac37c95",
   "date": "2026-12-18T05:52:04+00:00",
   "title": "Hob as a second review tool (Settings, Review tool), switches no longer cover their text, notes pull from the live app",
   "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/efe9d7cba86ccca6423b397d6392a861c8213d27"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/ac37c95928c1b473fba679e86eb7c4712317f58e"
  },
  {
   "sha": "3b40e2740c24c6d3480f164fdc58fb28446b72c0",

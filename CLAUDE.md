@@ -31,8 +31,7 @@ Settings, Notes for Claude, Review tool picks Built-in (default) or Hob. Hob is 
 (github.com/mrwells1216/Hob), copied in as `synesthetic/static/hob.js`; the owner keeps the built-in tools until they
 decide Hob is good enough to replace them. `synesthetic/hob.py` answers Hob's API (`/hob/api/...`) from the same fixes
 store, so `fixes.py list` shows Hob notes too, marked "Hob idea" or "Hob fix". To update Hob, copy the new `hob.js`
-from that repo and re-apply the three lines marked "Synesthetic Layer patch" (no animations in the copy, a canvas
-keeps its place, the root's `style` carries the color variables) unless Hob has fixed them itself.
+from that repo as it is (its screenshot fixes for this app are in Hob itself since 13c6e1a).
 
 ## The word library
 

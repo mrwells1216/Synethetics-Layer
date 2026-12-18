@@ -75,6 +75,12 @@
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
     button.ghost:hover { background: var(--hover); color: var(--text); }
     button[aria-pressed="true"] { background: var(--ember-soft); border-color: var(--ember); color: var(--ember-hi); }
+    /* Markup: an orange tint with a pen while off, solid orange while drawing, so it stays apart from Fix/Idea. */
+    button.markup { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--ember-hi);
+      background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.55); }
+    button.markup:hover { background: rgba(249, 115, 22, 0.26); border-color: var(--ember); }
+    button.markup[aria-pressed="true"] { background: var(--ember); border-color: var(--ember); color: var(--ember-ink);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3); }
     textarea { width: 100%; min-height: 4.5em; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px;
       resize: vertical; background: var(--bg); color: var(--text); transition: border-color 150ms; }
     textarea::placeholder { color: var(--faint); }
@@ -210,6 +216,22 @@
     path.setAttribute("d", "M12.6 2.2c.5 3-1 4.6-2.6 6.4C8.4 10.3 7 12 7 14.6A5 5 0 0 0 12 19.8a5 5 0 0 0 5-5.2c0-2.3-1.1-3.9-2"
       + ".2-5.1.1 1.6-.5 2.8-1.6 3.3.3-3.4-.1-7.2-.6-10.6zM12 21.6c-.9 0-1.6-.6-1.6-1.4 0-.9.9-1.5 1.6-2.6.7 1.1 1.6 1.7 1.6 2.6 0"
       + " .8-.7 1.4-1.6 1.4z");
+    svg.append(path);
+    return svg;
+  }
+  function pen(px) {
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", px);
+    svg.setAttribute("height", px);
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "2");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("d", "M15.2 4.8l4 4M4 20l1.2-4.8L16.4 4a2 2 0 0 1 2.8 0l.8.8a2 2 0 0 1 0 2.8L8.8 18.8z");
     svg.append(path);
     return svg;
   }
@@ -491,7 +513,8 @@
   shotNote.rows = 2;
   shotNote.placeholder = "Comment (optional)";
   const shotStatus = el("p", "sub");
-  const markBtn = button("Markup", null, () => setInking(!inking), "Draw on the screenshot");
+  const markBtn = button("Markup", "markup", () => setInking(!inking), "Draw on the screenshot");
+  markBtn.prepend(pen(14));
   markBtn.setAttribute("aria-pressed", "false");
   const marks = el("div", "row");
   marks.append(button("✓", "icon good", () => saveShot("good"), "Good"), button("✗", "icon bad", () => saveShot("bad"), "Not good"),
@@ -742,7 +765,7 @@
         // A stylesheet from another site can't be read; its look is lost in the picture.
       }
     }
-    // Synesthetic Layer patch: a copy's fade-ins would start from invisible, so the picture keeps their end state
+    // the copy is drawn once, so fade-ins and transitions would be caught at their start (often invisible)
     out.push("*,*::before,*::after{animation:none!important;transition:none!important}");
     return out.join("\n").replaceAll("]]>", "]] >");
   }
@@ -801,8 +824,8 @@
         try {
           const img = document.createElement("img");
           img.src = src.toDataURL();
-          // Synesthetic Layer patch: keep the canvas's class, id and the position set above (a fixed backdrop
-          // would otherwise sit in the flow and push the whole page down)
+          // keep the canvas's class, id and any position set above: a fixed backdrop would otherwise sit in the
+          // flow and push the whole page down
           if (src.id) img.id = src.id;
           if (src.className) img.className = src.className;
           img.style.cssText = `${dst.style.cssText};width:${src.offsetWidth}px;height:${src.offsetHeight}px`;
@@ -838,7 +861,7 @@
     const wrap = await copyPage();
     const page = new XMLSerializer().serializeToString(wrap);
     const html = document.documentElement;
-    // Synesthetic Layer patch: `style` too, where the app keeps its colors as CSS variables
+    // `style` too: apps often keep their colors and fonts as CSS variables on <html>
     const attrs = [...html.attributes].filter((a) => /^(class|lang|dir|style|data-[\w-]+)$/.test(a.name))
       .map((a) => ` ${a.name}="${a.value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`).join("");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"${attrs}>`
