@@ -1,14 +1,25 @@
 [
  {
-  "sha": "becb0a1a68f90ec6626c810006471a078e8bb26e",
-  "short": "becb0a1",
+  "sha": "efe9d7cba86ccca6423b397d6392a861c8213d27",
+  "short": "efe9d7c",
+  "date": "2026-12-18T05:52:04+00:00",
+  "title": "Hob as a second review tool (Settings, Review tool), switches no longer cover their text, notes pull from the live app",
+  "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/efe9d7cba86ccca6423b397d6392a861c8213d27"
+ },
+ {
+  "sha": "3b40e2740c24c6d3480f164fdc58fb28446b72c0",
+  "short": "3b40e27",
   "date": "2026-12-17T06:08:39+00:00",
   "title": "Tabs: How it works is Tour, every name on one line, the name sits closer to its bar",
   "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/becb0a1a68f90ec6626c810006471a078e8bb26e"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/3b40e2740c24c6d3480f164fdc58fb28446b72c0"
  },
  {
   "sha": "9ace5a916df519c19740db8e28839eeac565fd86",

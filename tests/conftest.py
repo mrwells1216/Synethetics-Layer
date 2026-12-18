@@ -2,7 +2,11 @@ import datetime as dt
 import sys
 from pathlib import Path
 
+import os
+
 import pytest
+
+os.environ.setdefault("SYN_FIXES_OFFLINE", "1")   # tests never pull notes from the live app
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 

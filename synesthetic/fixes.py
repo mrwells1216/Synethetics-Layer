@@ -248,9 +248,17 @@ class LocalStore:
 
 
 def _public(e: dict, ref) -> dict:
-    return {"ref": str(ref), "made": e["made"], "kind": e["kind"], "mark": e["mark"], "section": e.get("section"),
-            "text": e.get("text"), "note": e.get("note"), "picture": bool(e.get("image")), "status": e["status"],
-            "review": e.get("review"), "reviewed": e.get("reviewed")}
+    out = {"ref": str(ref), "made": e["made"], "kind": e["kind"], "mark": e["mark"], "section": e.get("section"),
+           "text": e.get("text"), "note": e.get("note"), "picture": bool(e.get("image")), "status": e["status"],
+           "review": e.get("review"), "reviewed": e.get("reviewed"), "page": e.get("page")}
+    try:   # a note made with Hob keeps Hob's own kind and mark (synesthetic/hob.py)
+        ctx = json.loads(e.get("context") or "{}")
+    except (TypeError, ValueError):
+        ctx = {}
+    if isinstance(ctx, dict) and ctx.get("via") == "hob" and isinstance(ctx.get("hob"), dict):
+        out["hob"] = {k: ctx["hob"].get(k) for k in ("kind", "mark")}
+        out["app"] = ctx.get("app")
+    return out
 
 
 # ---------------------------------------------------------------- hosted store (private Vercel Blob)
@@ -366,12 +374,19 @@ class BlobStore:
 
 # ---------------------------------------------------------------- the CLI (python fixes.py ...)
 
+HOSTED_URL = "https://synethetics-layer-fx2z.vercel.app"   # the live app; `pair` can point elsewhere
+
+
 def remote_config() -> dict:
+    """Where `list` pulls hosted notes from: remote.json when `pair` saved one, else the live app (no key needed,
+    as the owner chose, so a fresh machine such as a cloud session pulls them too). SYN_FIXES_OFFLINE=1 skips it."""
+    if os.environ.get("SYN_FIXES_OFFLINE") == "1":
+        return {}
     p = data_dir() / "remote.json"
     try:
         return json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {}
+        return {"url": HOSTED_URL}
 
 
 def _remote_call(cfg: dict, route: str, payload: dict) -> bytes:
@@ -379,7 +394,7 @@ def _remote_call(cfg: dict, route: str, payload: dict) -> bytes:
 
     req = urllib.request.Request(cfg["url"].rstrip("/") + "/api/" + route, data=json.dumps(payload).encode(),
                                  method="POST", headers={"Content-Type": "application/json", "X-App": "1",
-                                                         "X-Dev-Key": cfg["key"], "User-Agent": "synesthetic-fixes"})
+                                                         "X-Dev-Key": cfg.get("key", ""), "User-Agent": "synesthetic-fixes"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.read()
@@ -390,7 +405,7 @@ def _remote_call(cfg: dict, route: str, payload: dict) -> bytes:
 def sync(store: LocalStore, cfg: dict, log=print) -> int:
     """Copies hosted entries this computer has not seen yet into the local store, with their pictures, and
     brings over reviews made elsewhere. Returns how many were new."""
-    if not cfg.get("url") or not cfg.get("key"):
+    if not cfg.get("url"):
         return 0
     got = json.loads(_remote_call(cfg, "fix-export", {}))
     new = 0
@@ -417,6 +432,13 @@ def sync(store: LocalStore, cfg: dict, log=print) -> int:
 
 def _print_entry(e: dict, full: bool = False):
     mark = {"good": "Good", "bad": "Not good", "fix": "Fix/idea"}[e["mark"]]
+    try:   # made with Hob: say so, with Hob's own kind and mark
+        ctx = json.loads(e.get("context") or "{}")
+        h = ctx.get("hob") if isinstance(ctx, dict) and ctx.get("via") == "hob" else None
+    except (TypeError, ValueError):
+        h = None
+    if isinstance(h, dict):
+        mark = "Hob " + {"idea": "idea", "fix": "fix", "good": "Good", "bad": "Not good"}.get(h.get("mark"), "note")
     head = f"#{e['id']}  {e['made'][:16].replace('T', ' ')}  {mark}  {e['kind']}  [{e['status']}]"
     if e.get("section"):
         head += f"  in {e['section']}"

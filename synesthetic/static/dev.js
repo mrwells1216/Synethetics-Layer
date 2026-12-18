@@ -10,7 +10,7 @@
  */
 (function(){
   'use strict';
-  var ON_KEY = 'synapp.dev', PNG_LIMIT = 3900000;
+  var ON_KEY = 'synapp.dev', PNG_LIMIT = 3900000, TOOL_KEY = 'synapp.review';
   function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 
@@ -36,7 +36,18 @@
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function toast(t){ if (app.toast) app.toast(t); }
-  function isOn(){ return lsGet(ON_KEY) === '1'; }
+  function isOn(){ return !useHob() && lsGet(ON_KEY) === '1'; }
+  // Settings, Review tool: the built-in tools here, or Hob (github.com/mrwells1216/Hob, served as /hob.js). With Hob
+  // the + opens Hob's panel and Hob's own triple-click and highlight take over; its notes go to the same list.
+  function useHob(){ return lsGet(TOOL_KEY) === 'hob'; }
+  function loadHob(){
+    if (document.getElementById('hob-js') || !toStore()) return;
+    var s = document.createElement('script');
+    s.id = 'hob-js'; s.defer = true; s.src = '/hob.js?v=' + encodeURIComponent(cfg.hobV || '');
+    s.setAttribute('data-endpoint', location.origin + '/hob');
+    s.setAttribute('data-app', 'Synesthetic Layer');
+    document.head.appendChild(s);
+  }
   function tabNow(){ return app.tab ? app.tab() : location.hash.slice(1); }
   function when(iso){
     var d = new Date(iso); if (isNaN(d)) return iso || '';
@@ -172,7 +183,25 @@
   // ================= the switch (the + after the name), and the notes card in Settings =================
   function settingsCard(){
     var p = $('vplus'); if (!p || !$('dev-copy')) return;
-    p.addEventListener('click', function(){ setOn(!isOn()); });
+    p.addEventListener('click', function(){
+      if (!useHob()) return setOn(!isOn());
+      if (app.flash) app.flash();
+      if (window.hob) window.hob.open(); else toast('Hob is still loading. Try again in a moment.');
+    });
+    var tool = $('dev-tool');
+    if (tool){
+      tool.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v') === (useHob() ? 'hob' : 'built') ? 'true' : 'false'); });
+      tool.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if (!b) return;
+        var hob = b.getAttribute('data-v') === 'hob';
+        if (hob === useHob()) return;
+        if (hob && !toStore()) return toast('Hob needs the notes list, and this copy of the app has none.');
+        lsSet(TOOL_KEY, hob ? 'hob' : null); setOn(false, true);
+        toast(hob ? 'Switching to Hob…' : 'Switching to the built-in tools…');
+        setTimeout(function(){ location.reload(); }, 500);
+      });
+    }
+    if (useHob()) loadHob();
     Array.prototype.forEach.call(document.querySelectorAll('iframe'), function(f){ if (!f.closest('#roller')) hookFrame(f); });
     $('dev-copy').addEventListener('click', copyNotes);
     $('dev-share').addEventListener('click', shareNotes);
@@ -183,6 +212,10 @@
   }
   function devStatus(){
     var s = $('dev-status'); if (!s) return;
+    if (useHob()){
+      s.textContent = 'Hob is on. Triple-click (triple-tap on a phone) anywhere for a screenshot, or highlight text for a Fix/Idea. The + after the name, or Hob’s flame button, opens its inbox and log. Notes go straight to Claude’s list.';
+      return;
+    }
     var how = 'Highlight text, or triple-click (triple-tap on a phone) for a screenshot, then pick Good, Not good or Fix/idea. ';
     if (!isOn()) s.textContent = 'Press the + after the name at the top of the page. ' + how.replace(/^H/, 'Then h');
     else s.textContent = how + (toStore() ? 'Notes go straight to Claude’s list.' : 'Notes are kept on this device: press Copy for Claude, then paste into your Claude chat.');

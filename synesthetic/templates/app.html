@@ -159,7 +159,7 @@ body{transition:background .4s var(--ease)}
 
 .opts{margin:10px 0;display:grid}
 /* switches: one look everywhere, the knob on a short track, the switch at the row's right edge */
-.sw-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;cursor:pointer;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;cursor:pointer;padding:10px 0;border-bottom:1px solid var(--line)}
 .sw-row:last-child{border-bottom:0}
 .sw-row small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:1px}
 .sw-row input,.rsw{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:40px;height:22px;border-radius:11px;background:var(--raised);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .2s,border-color .2s}
@@ -1026,6 +1026,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
       </div>
       <div class="card wide" id="dev-card">
         <h3>Notes for Claude</h3>
+        <div class="field"><span class="flabel">Review tool</span><div class="seg" id="dev-tool"><button data-v="built">Built-in</button><button data-v="hob">Hob</button></div></div>
         <p class="hint" id="dev-status"></p>
         <div id="dev-more" hidden>
           <div class="actions" style="margin-top:6px">

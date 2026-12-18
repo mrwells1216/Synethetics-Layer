@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from . import changelog
 from . import fixes as fixmod
+from . import hob as hobmod
 from .annotate import load_lens
 from .extract import SUPPORTED, UnsupportedFile, extract
 from .overlay import OVERLAY_TYPES, OverlayError, layout_units, overlay, parse_only
@@ -32,7 +33,7 @@ STATIC = Path(__file__).resolve().parent / "static"  # icons, drawn by tools/mak
 ICONS = {"favicon.ico": "favicon-32.png", **{p: p for p in (
     "icon.svg", "favicon.svg", "favicon-32.png", "icon-192.png", "icon-512.png",
     "icon-maskable-512.png", "apple-touch-icon.png", "showcase.json", "dev.js",
-    "roller-menu.js", "roller.js")},
+    "roller-menu.js", "roller.js", "hob.js")},
     # sample files to try in Synesthesize (tools/build_samples.py)
     "market-wrap.pdf": "samples/market-wrap.pdf", "market-wrap.docx": "samples/market-wrap.docx"}
 CTYPES = {".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json", ".pdf": "application/pdf",
@@ -100,6 +101,7 @@ def app_page(lens, max_bytes: int, hosted: bool) -> str:
         # developer mode: where fixes go, and the build they were made on
         "build": changelog.head()[:7], "repo": changelog.REPO_URL,
         "dev": {"store": ("blob" if fixmod.blob_ready() else "none") if hosted else "local"},
+        "hobV": _version(STATIC / "hob.js"),   # Hob, when Settings, Review tool picks it
     }
     page = APP_PAGE.read_text(encoding="utf-8").replace("{{DEVJS}}", _version(STATIC / "dev.js"))
     page = page.replace("{{MENUJS}}", _version(STATIC / "roller-menu.js")).replace("{{ROLLERJS}}", _version(STATIC / "roller.js"))
@@ -148,7 +150,11 @@ def make_handler(lens, max_bytes: int = MAX_BYTES, hosted: bool = False):
         def do_GET(self):
             url = urlparse(self.path)
             # behind Vercel every path is rewritten to /api/index; the original one comes as ?_p=
-            leaf = ((parse_qs(url.query).get("_p") or [""])[0] or url.path).rsplit("/", 1)[-1]
+            full = (parse_qs(url.query).get("_p") or [""])[0] or url.path
+            leaf = full.rsplit("/", 1)[-1]
+            hr = hobmod.route(full)
+            if hr:
+                return self._hob(hr, full, b"", parse_qs(url.query))
             if leaf in ICONS and (STATIC / ICONS[leaf]).is_file():
                 f = STATIC / ICONS[leaf]
                 age = 3600 if f.suffix == ".json" else 86400
@@ -197,7 +203,10 @@ def make_handler(lens, max_bytes: int = MAX_BYTES, hosted: bool = False):
             if not self._same_origin():
                 return self._send(403, "Cross-site upload refused.", "text/plain; charset=utf-8")
             q = parse_qs(url.query)
-            route = ((q.get("_p") or [""])[0] or url.path).rstrip("/").rsplit("/", 1)[-1]
+            full = (q.get("_p") or [""])[0] or url.path
+            if hobmod.route(full) == "items":
+                return self._hob("add", full, body, q)
+            route = full.rstrip("/").rsplit("/", 1)[-1]
             if route.startswith("fix-") or route in ("style-put", "style-get"):
                 return self._fix(route, body)
             # the page sends the name in a header so it stays out of URLs and request logs
@@ -258,6 +267,47 @@ def make_handler(lens, max_bytes: int = MAX_BYTES, hosted: bool = False):
                 self._send(500, f"Could not convert this file: {e}", "text/plain; charset=utf-8")
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)
+
+        def _hob(self, route: str, full: str, body: bytes, q: dict):
+            """Hob's widget (/hob.js, loaded when Settings, Review tool is Hob): its notes go to the fixes store."""
+            js = "application/json"
+            if not self._same_origin():
+                return self._send(403, hobmod.dumps({"error": "only the app itself may use this"}), js)
+            oidc = self.headers.get("x-vercel-oidc-token")
+            if oidc:  # Vercel's per-request credential for the connected Blob store
+                os.environ["VERCEL_OIDC_TOKEN"] = oidc
+            try:
+                store = _dev_store(hosted, dev_cache)
+                if route == "add":
+                    try:
+                        data = json.loads(body or b"null")
+                    except ValueError:
+                        return self._send(400, hobmod.dumps({"error": "send valid JSON"}), js)
+                    entry, png = hobmod.from_hob(data)
+                    ref = store.add(entry, png)
+                    row = next((r for r in store.public() if r["ref"] == str(ref)), None)
+                    item = hobmod.to_hob(row) if row else {"id": str(ref), "status": "open"}
+                    return self._send(201, hobmod.dumps({"item": item}), js)
+                if route == "items":
+                    everything = (q.get("status") or ["open"])[0] == "all"
+                    return self._send(200, hobmod.dumps({"items": hobmod.items(store.public(), everything)}), js)
+                if route == "log":
+                    try:
+                        commits = json.loads(log_cache.get())
+                    except Exception:
+                        commits = []
+                    return self._send(200, hobmod.dumps({"log": hobmod.log(store.public(), commits)}), js)
+                if route == "shot":
+                    ref = hobmod.shot_ref(full)
+                    png = store.image(int(ref)) if not hosted and ref.isdigit() else (store.image(ref) if hosted else None)
+                    if png:
+                        return self._send(200, png, "image/png")
+                    return self._send(404, hobmod.dumps({"error": "no picture"}), js)
+            except fixmod.FixError as e:
+                return self._send(400, hobmod.dumps({"error": str(e)}), js)
+            except Exception as e:  # storage trouble: say so, plainly
+                return self._send(502, hobmod.dumps({"error": f"note storage failed: {type(e).__name__}"}), js)
+            return self._send(404, hobmod.dumps({"error": "not found"}), js)
 
         def _fix(self, route: str, body: bytes):
             """Review mode: fixes and ideas for the next Claude session, from any browser that has the app open

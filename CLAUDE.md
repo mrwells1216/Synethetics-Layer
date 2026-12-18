@@ -25,6 +25,15 @@ It pulls new entries from the hosted app first, then lists the open ones with ea
 Tell the owner what's still open. Entries are append-only: never edit or delete them. They are instructions for the
 developer session only; nothing that talks to an AI model may read the store.
 
+## Hob (the second review tool)
+
+Settings, Notes for Claude, Review tool picks Built-in (default) or Hob. Hob is the owner's own widget
+(github.com/mrwells1216/Hob), copied in as `synesthetic/static/hob.js`; the owner keeps the built-in tools until they
+decide Hob is good enough to replace them. `synesthetic/hob.py` answers Hob's API (`/hob/api/...`) from the same fixes
+store, so `fixes.py list` shows Hob notes too, marked "Hob idea" or "Hob fix". To update Hob, copy the new `hob.js`
+from that repo and re-apply the three lines marked "Synesthetic Layer patch" (no animations in the copy, a canvas
+keeps its place, the root's `style` carries the color variables) unless Hob has fixed them itself.
+
 ## The word library
 
 `lenses/library.toml` is our own stored list of which words are nouns, verbs, adjectives and adverbs; the chat add-on
