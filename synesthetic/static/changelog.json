@@ -1,14 +1,25 @@
 [
  {
-  "sha": "0f78c4aa4f189a7cdac6504dfa4bcc360e05f5d7",
-  "short": "0f78c4a",
+  "sha": "022d53cf866f3e3abbd0ec8735b9e0430ca8a4b9",
+  "short": "022d53c",
+  "date": "2026-12-22T15:56:01+00:00",
+  "title": "Hob: the latest from its repo (iPhone screenshots match the frame, Screenshot button, movable panel)",
+  "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/022d53cf866f3e3abbd0ec8735b9e0430ca8a4b9"
+ },
+ {
+  "sha": "9304c9402eb78cd9d005a9fcfca4adf55fb18a1c",
+  "short": "9304c94",
   "date": "2026-12-22T04:49:41+00:00",
   "title": "Phones: tab names share one size, the seven bars use the full width",
   "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/0f78c4aa4f189a7cdac6504dfa4bcc360e05f5d7"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/9304c9402eb78cd9d005a9fcfca4adf55fb18a1c"
  },
  {
   "sha": "3bcd7dd9a72e473bb0a074647e0d5c4e133e2998",
