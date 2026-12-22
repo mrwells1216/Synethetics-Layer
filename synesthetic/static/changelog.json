@@ -1,14 +1,25 @@
 [
  {
-  "sha": "1029492d67c16296c317c93b69d079f641cc7812",
-  "short": "1029492",
+  "sha": "0f78c4aa4f189a7cdac6504dfa4bcc360e05f5d7",
+  "short": "0f78c4a",
+  "date": "2026-12-22T04:49:41+00:00",
+  "title": "Phones: tab names share one size, the seven bars use the full width",
+  "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/0f78c4aa4f189a7cdac6504dfa4bcc360e05f5d7"
+ },
+ {
+  "sha": "3bcd7dd9a72e473bb0a074647e0d5c4e133e2998",
+  "short": "3bcd7dd",
   "date": "2026-12-18T05:55:05+00:00",
   "title": "Hob: the latest from its repo (screenshot fixes upstream, orange Markup button)",
   "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/1029492d67c16296c317c93b69d079f641cc7812"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/3bcd7dd9a72e473bb0a074647e0d5c4e133e2998"
  },
  {
   "sha": "ac37c95928c1b473fba679e86eb7c4712317f58e",

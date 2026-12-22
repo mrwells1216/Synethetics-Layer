@@ -109,7 +109,7 @@ body{transition:background .4s var(--ease)}
   .sub,.pill{font-size:14px}
   .hint{font-size:13.5px}
   .tab{font-size:10px;gap:3px;min-height:0;padding-bottom:8px;letter-spacing:-.02em}
-  .tabbar{margin:2px calc(-1*var(--gut)) 14px;padding-top:4px}
+  .tabbar{margin:2px calc(-1*var(--gut)) 14px;padding:4px 0 0}   /* the seven bars run the full width of the screen */
   .spectrum{margin-bottom:10px}
   .mark .lyr{margin-top:.4em}
 }
@@ -1847,18 +1847,22 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
     root.style.setProperty('--tabh', (cs.position === 'sticky' ? tb.offsetHeight + (parseFloat(cs.top) || 0) : 0) + 'px');
   }
   window.addEventListener('resize', measureTabs);
-  // every tab name stays on one line: first its letters close up a little, then it shrinks only as far as it has
-  // to, so the other names keep their size
+  // every tab name stays on one line, and all of them share one size: if any name is too wide, the letters close up
+  // a little and every name shrinks together, only as far as the widest one needs
   function fitTabs(){
-    document.querySelectorAll('.tab span b').forEach(function(b){
-      b.style.letterSpacing = ''; b.style.fontSize = ''; b.style.whiteSpace = 'nowrap';
-      var tab = b.closest('.tab'), gap = parseFloat(getComputedStyle(tab.parentNode).columnGap) || 0;
-      var room = tab.clientWidth + gap;   // it may reach into the gap beside it, but never into the next name
-      if (!room || b.getBoundingClientRect().width <= room) return;
-      b.style.letterSpacing = '-.06em';
-      var fs = parseFloat(getComputedStyle(b).fontSize);
-      while (b.getBoundingClientRect().width > room && fs > 7){ fs -= .25; b.style.fontSize = fs + 'px'; }
-    });
+    var names = Array.prototype.slice.call(document.querySelectorAll('.tab span b'));
+    names.forEach(function(b){ b.style.letterSpacing = ''; b.style.fontSize = ''; b.style.whiteSpace = 'nowrap'; });
+    function tooWide(){
+      return names.some(function(b){
+        var tab = b.closest('.tab'), gap = parseFloat(getComputedStyle(tab.parentNode).columnGap) || 0;
+        var room = tab.clientWidth + gap;   // a name may reach into the gap beside it, never into the next name
+        return room && b.getBoundingClientRect().width > room;
+      });
+    }
+    if (!names.length || !tooWide()) return;
+    var fs = parseFloat(getComputedStyle(names[0]).fontSize);
+    names.forEach(function(b){ b.style.letterSpacing = '-.04em'; });
+    while (tooWide() && fs > 7){ fs -= .25; names.forEach(function(b){ b.style.fontSize = fs + 'px'; }); }
   }
   window.addEventListener('resize', fitTabs);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
