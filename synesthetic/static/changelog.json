@@ -1,14 +1,25 @@
 [
  {
-  "sha": "022d53cf866f3e3abbd0ec8735b9e0430ca8a4b9",
-  "short": "022d53c",
+  "sha": "3913ab5727a35783919c609f4b3fbe9f384624c2",
+  "short": "3913ab5",
+  "date": "2026-12-22T15:58:05+00:00",
+  "title": "Tabs: the open tab's bar lights up without growing; Synesthesize's tab reads $ynesthe",
+  "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
+  "tags": [
+   "Added"
+  ],
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/3913ab5727a35783919c609f4b3fbe9f384624c2"
+ },
+ {
+  "sha": "27c887bdb4007439c4bdd56e18129f61e6a9a9b8",
+  "short": "27c887b",
   "date": "2026-12-22T15:56:01+00:00",
   "title": "Hob: the latest from its repo (iPhone screenshots match the frame, Screenshot button, movable panel)",
   "body": "Claude-Session: https://claude.ai/code/session_01GYwdGWrPrCkbrDorgFBDTF",
   "tags": [
    "Added"
   ],
-  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/022d53cf866f3e3abbd0ec8735b9e0430ca8a4b9"
+  "url": "https://github.com/mrwells1216/Synethetics-Layer/commit/27c887bdb4007439c4bdd56e18129f61e6a9a9b8"
  },
  {
   "sha": "9304c9402eb78cd9d005a9fcfca4adf55fb18a1c",

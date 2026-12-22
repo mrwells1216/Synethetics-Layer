@@ -62,7 +62,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .tab i{display:block;width:100%;height:6px;border-radius:3px;background:var(--k);opacity:.38;transition:opacity .2s,transform .2s var(--ease)}
 .tab:hover i{opacity:.7}
 .tab[aria-selected=true]{color:var(--fg)}
-.tab[aria-selected=true] i{opacity:1;transform:scaleY(1.4)}
+.tab[aria-selected=true] i{opacity:1}   /* the open tab's bar lights up; it keeps its size */
 .tab:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:6px}
 /* the center bar is a color only, not a tab */
 /* tab names (Settings, Tab names): in their bar's color, or highlighted in it with page-colored letters */
@@ -658,7 +658,7 @@ body:has(#rl-bar:not([hidden])) .cp-foot{visibility:hidden}
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="Pages">
     <button class="tab" role="tab" id="t-how" data-tab="how" aria-controls="v-how" style="--k:var(--c-warning);--ok:var(--on-warning)"><i></i><span><b>Tour</b></span></button>
-    <button class="tab" role="tab" id="t-layer" data-tab="layer" aria-controls="v-layer" style="--k:var(--c-quote);--ok:var(--on-quote)"><i></i><span><b>Synesthesize</b></span></button>
+    <button class="tab" role="tab" id="t-layer" data-tab="layer" aria-controls="v-layer" aria-label="Synesthesize" style="--k:var(--c-quote);--ok:var(--on-quote)"><i></i><span><b>$ynesthe</b></span></button>
     <button class="tab" role="tab" id="t-free" data-tab="free" aria-controls="v-free" style="--k:var(--c-date);--ok:var(--on-date)"><i></i><span><b>Free Rain</b></span></button>
     <button class="tab" role="tab" id="t-editor" data-tab="editor" aria-controls="v-editor" style="--k:var(--c-id);--ok:var(--on-id)"><i></i><span><b>Editor</b></span></button>
     <button class="tab" role="tab" id="t-roller" data-tab="roller" aria-controls="v-roller" style="--k:var(--c-number);--ok:var(--on-number)"><i></i><span><b>Roller</b></span></button>
